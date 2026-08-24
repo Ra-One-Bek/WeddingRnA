@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@300;400;500;600;700&display=swap');
+
+@font-face {
+  font-family: "KZ Ceremonious One";
+  src: url("/fonts/KZ_ceremonious-one.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KZ Ceremonious Two";
+  src: url("/fonts/KZ_ceremonious-two.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KZ Ceremonious Three";
+  src: url("/fonts/KZ_ceremonious-three.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import "tailwindcss";
+
+@theme {
+  --font-kz-1: "KZ Ceremonious One", serif;
+  --font-kz-2: "KZ Ceremonious Two", serif;
+  --font-kz-3: "KZ Ceremonious Three", serif;
+  --font-cormorant: "Cormorant SC", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+button,
+a,
+input,
+textarea {
+  font: inherit;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+.font-kz-1 {
+  font-family: "KZ Ceremonious One", serif;
+}
+
+.font-kz-2 {
+  font-family: "KZ Ceremonious Two", serif;
+}
+
+.font-kz-3 {
+  font-family: "KZ Ceremonious Three", serif;
+}
+
+.font-cormorant {
+  font-family: "Cormorant SC", serif;
+}
