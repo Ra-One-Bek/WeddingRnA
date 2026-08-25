@@ -44,7 +44,7 @@ const WEDDING = {
   date: '26 қыркүйек 2026',
   time: '18:00',
   venue: '«Алтын ғасыр» мейрамханасы',
-  address: 'Рудный қ., Абай к-сі 42',
+  address: 'Ақтау қ., ​Микрорайон Шыгыс 2, 214',
 };
 
 const GOLD = '#c9a227';
@@ -765,9 +765,9 @@ function AislePath({ width = 2.3 }: { width?: number }) {
   return (
     <mesh geometry={geometry}>
       <meshStandardMaterial
-        color="#f9f6f1"
+        color="#ffffff"
         transparent
-        opacity={0.6}
+        opacity={1}
         roughness={1}
         side={THREE.DoubleSide}
       />
@@ -1579,13 +1579,13 @@ const SHOW_HORSES = true;
 const SAND = '#e9dfcd';
 const SAND_EDGE = 'rgba(233,223,205,0)';
 const SAGE = '#93a08a';
-const SAGE_DEEP = '#74836d';
+const SAGE_DEEP = '#7c7b46';
 const OLIVE = '#a9b490';
 const BARK = '#8b7a66';
 const FELT = '#f7f3ea';
 const FELT_SHADE = '#e5dccd';
 const CLAY = '#b98a6a';
-const HORSE_TONE = '#8e8175';
+const HORSE_TONE = '#8c8e75';
 const HILL_TONE = '#dcd7cc';
 const BLUSH = '#efe1d6';
 
@@ -1609,6 +1609,8 @@ function useDecorBudget() {
       petals: isMobile ? 60 : 130,
       yurts: isMobile ? 3 : 5,
       horses: isMobile ? 4 : 7,
+      clouds: isMobile ? 10 : 22,
+      mist: isMobile ? 8 : 16,
     }),
     [isMobile, offsetScale],
   );
@@ -1628,10 +1630,12 @@ function InstancedGroup({
   geometry,
   material,
   items,
+  renderOrder = 0,
 }: {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   items: InstanceItem[];
+  renderOrder?: number;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
 
@@ -1672,6 +1676,7 @@ function InstancedGroup({
       key={items.length}
       ref={ref}
       args={[geometry, material, items.length]}
+      renderOrder={renderOrder}
       frustumCulled={false}
     />
   );
@@ -1796,6 +1801,60 @@ const ORNAMENT_GEOMETRY = (() => {
 })();
 
 /** Материал inline — иначе applyOpacity внутри waypoint'ов «сломает» общий. */
+function Ornament({
+  position = [0, 0, 0],
+  scale = 1,
+  rotation = [0, 0, 0],
+  color = GOLD,
+}: {
+  position?: [number, number, number];
+  scale?: number;
+  rotation?: [number, number, number];
+  color?: string;
+}) {
+  return (
+    <mesh
+      geometry={ORNAMENT_GEOMETRY}
+      position={position}
+      scale={scale}
+      rotation={rotation}
+    >
+      <meshStandardMaterial
+        color={color}
+        metalness={0.7}
+        roughness={0.35}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  );
+}
+
+/* --- Шаңырақ ------------------------------------------------------------ */
+
+function Shanyrak({ radius = 1.05 }: { radius?: number }) {
+  return (
+    <group>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius, 0.045, 6, 36]} />
+        <meshStandardMaterial color={GOLD} metalness={0.85} roughness={0.28} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius * 0.33, 0.028, 6, 20]} />
+        <meshStandardMaterial color={GOLD_SOFT} metalness={0.8} roughness={0.32} />
+      </mesh>
+      {[0, 1, 2].map((i) => (
+        <mesh
+          key={i}
+          rotation={[0, (i / 3) * Math.PI, 0]}
+          scale={[1, 0.3, 1]}
+        >
+          <torusGeometry args={[radius, 0.022, 5, 20, Math.PI]} />
+          <meshStandardMaterial color={GOLD_SOFT} metalness={0.8} roughness={0.34} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 /* --- Деревья (3 draw call на всю степь) --------------------------------- */
 
@@ -2361,6 +2420,254 @@ function Birds() {
   );
 }
 
+
+/* ---------------------------------------------------------------------- */
+/* Туман и облака                                                          */
+/* ---------------------------------------------------------------------- */
+
+/** Насколько долго (в долях скролла) сцена «проявляется» из белизны. */
+const REVEAL_END = 0.11;
+
+/** Раскрытый туман — то, к чему приходим после проявления. */
+const FOG_NEAR = 55;
+const FOG_FAR = 215;
+
+/** Закрытый туман — молоко на самом старте. */
+const FOG_NEAR_CLOSED = 0.4;
+const FOG_FAR_CLOSED = 11;
+
+/* --- Текстура облачного клубка ------------------------------------------ */
+
+let cloudTextureCache: THREE.Texture | null = null;
+
+function getCloudTexture() {
+  if (cloudTextureCache) return cloudTextureCache;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const puff = (x: number, y: number, r: number, a: number) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(0.5, `rgba(255,255,255,${a * 0.55})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    puff(128, 148, 86, 0.82);
+    puff(76, 158, 60, 0.68);
+    puff(182, 154, 64, 0.7);
+    puff(110, 114, 54, 0.58);
+    puff(160, 122, 46, 0.52);
+    puff(44, 174, 38, 0.4);
+    puff(214, 172, 36, 0.38);
+    puff(128, 186, 70, 0.34);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cloudTextureCache = tex;
+  return tex;
+}
+
+/* --- Материалы ---------------------------------------------------------- */
+
+const CLOUD_TIME = { value: 0 };
+const CLOUD_PLANE_GEO = new THREE.PlaneGeometry(1, 1);
+
+let cloudMaterialCache: THREE.MeshBasicMaterial | null = null;
+
+/**
+ * Биллборд считается в вершинном шейдере: инстансы не разворачиваются
+ * на CPU, поэтому сотня облаков стоит ровно один draw call и ноль работы
+ * на кадр. Масштаб берётся напрямую из диагонали instanceMatrix,
+ * поэтому облакам нельзя задавать поворот — только scale и позицию.
+ */
+function getCloudMaterial() {
+  if (cloudMaterialCache) return cloudMaterialCache;
+
+  const m = new THREE.MeshBasicMaterial({
+    map: getCloudTexture(),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.62,
+  });
+
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = CLOUD_TIME;
+    shader.vertexShader =
+      'uniform float uTime;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        vec4 cloudCenter = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float drift = uTime * 0.16 + cloudCenter.z * 0.07 + cloudCenter.x * 0.05;
+        cloudCenter.x += sin(drift) * 1.7;
+        cloudCenter.y += sin(drift * 0.63 + 1.3) * 0.55;
+        vec4 mvCenter = modelViewMatrix * cloudCenter;
+        float sx = instanceMatrix[0].x;
+        float sy = instanceMatrix[1].y;
+        vec4 mvPosition = mvCenter + vec4(transformed.x * sx, transformed.y * sy, 0.0, 0.0);
+        gl_Position = projectionMatrix * mvPosition;
+        `,
+      );
+  };
+
+  cloudMaterialCache = m;
+  return m;
+}
+
+let mistMaterialCache: THREE.MeshBasicMaterial | null = null;
+
+function getMistMaterial() {
+  if (mistMaterialCache) return mistMaterialCache;
+  mistMaterialCache = new THREE.MeshBasicMaterial({
+    map: getCloudTexture(),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.34,
+  });
+  return mistMaterialCache;
+}
+
+/* --- Туман, управляемый скроллом ---------------------------------------- */
+
+function ScrollFog() {
+  const scrollRef = useScrollRef();
+  const scene = useThree((state) => state.scene);
+
+  useFrame(() => {
+    const fog = scene.fog as THREE.Fog | null;
+    if (!fog || !(fog as THREE.Fog).isFog) return;
+
+    const p = THREE.MathUtils.clamp(
+      scrollRef.current.smooth / REVEAL_END,
+      0,
+      1,
+    );
+    const eased = p * p * (3 - 2 * p);
+
+    fog.near = THREE.MathUtils.lerp(FOG_NEAR_CLOSED, FOG_NEAR, eased);
+    fog.far = THREE.MathUtils.lerp(FOG_FAR_CLOSED, FOG_FAR, eased);
+  });
+
+  return null;
+}
+
+/* --- Облака ------------------------------------------------------------- */
+
+function CloudLayer() {
+  const { clouds } = useDecorBudget();
+
+  const items = useMemo(() => {
+    if (typeof document === 'undefined') return [];
+
+    const list: InstanceItem[] = [];
+    const entry = Math.round(clouds * 0.45);
+
+    // Плотная пробка на входе — камера сквозь неё проезжает.
+    for (let i = 0; i < entry; i++) {
+      const t = 0.012 + rnd(i * 4.7) * 0.15;
+      const { point, right } = getRouteFrame(t);
+      const side = i % 2 === 0 ? -1 : 1;
+
+      const p = point
+        .clone()
+        .addScaledVector(right, side * (0.5 + rnd(i * 8.3) * 8));
+      p.y += (rnd(i * 11.1) - 0.5) * 5.5;
+
+      const w = 6 + rnd(i * 13.7) * 7;
+      list.push({
+        p,
+        s: [rnd(i * 17.3) > 0.5 ? w : -w, w * (0.5 + rnd(i * 19.9) * 0.2), 1],
+      });
+    }
+
+    // Разреженная гряда по сторонам и вдали.
+    for (let i = entry; i < clouds; i++) {
+      const t = 0.12 + rnd(i * 3.1) * 0.9;
+      const { point, right } = getRouteFrame(t);
+      const side = i % 2 === 0 ? -1 : 1;
+
+      const p = point
+        .clone()
+        .addScaledVector(right, side * (20 + rnd(i * 6.9) * 45));
+      p.y = GROUND_Y + 7 + rnd(i * 9.7) * 15;
+
+      const w = 15 + rnd(i * 12.1) * 16;
+      list.push({
+        p,
+        s: [rnd(i * 21.7) > 0.5 ? w : -w, w * (0.4 + rnd(i * 23.3) * 0.18), 1],
+      });
+    }
+
+    return list;
+  }, [clouds]);
+
+  useFrame(({ clock }) => {
+    CLOUD_TIME.value = clock.getElapsedTime();
+  });
+
+  if (items.length === 0) return null;
+
+  return (
+    <InstancedGroup
+      geometry={CLOUD_PLANE_GEO}
+      material={getCloudMaterial()}
+      items={items}
+      renderOrder={6}
+    />
+  );
+}
+
+/* --- Низовая дымка над землёй ------------------------------------------- */
+
+function GroundMist() {
+  const { mist } = useDecorBudget();
+
+  const items = useMemo(() => {
+    if (typeof document === 'undefined') return [];
+
+    const list: InstanceItem[] = [];
+    for (let i = 0; i < mist; i++) {
+      const t = rnd(i * 5.3) * 0.98;
+      const { point, right, tangent } = getRouteFrame(t);
+      const side = i % 2 === 0 ? -1 : 1;
+
+      const p = point
+        .clone()
+        .addScaledVector(right, side * (5 + rnd(i * 7.9) * 22))
+        .addScaledVector(tangent, (rnd(i * 10.3) - 0.5) * 10);
+      p.y = GROUND_Y + 0.25 + rnd(i * 14.9) * 0.5;
+
+      list.push({
+        p,
+        s: 9 + rnd(i * 18.1) * 11,
+        r: rnd(i * 22.7) * Math.PI * 2,
+        rx: -Math.PI / 2,
+      });
+    }
+    return list;
+  }, [mist]);
+
+  if (items.length === 0) return null;
+
+  return (
+    <InstancedGroup
+      geometry={CLOUD_PLANE_GEO}
+      material={getMistMaterial()}
+      items={items}
+      renderOrder={4}
+    />
+  );
+}
+
 /* ---------------------------------------------------------------------- */
 /* Сцена внутри Canvas                                                     */
 /* ---------------------------------------------------------------------- */
@@ -2370,6 +2677,7 @@ function SceneContents() {
     <ResponsiveProvider>
       <AdaptiveCamera />
       <ScrollDriver />
+      <ScrollFog />
 
       <Suspense fallback={null}>
         <SkyScene />
@@ -2392,6 +2700,8 @@ function SceneContents() {
       <WaypointDecor />
 
       <Birds />
+      <GroundMist />
+      <CloudLayer />
       <DebugRoute />
 
       <Suspense fallback={null}>
@@ -2464,7 +2774,7 @@ export default function WeddingRouteScene() {
           performance={{ min: 0.5 }}
         >
           <color attach="background" args={['#ffffff']} />
-          <fog attach="fog" args={['#ffffff', 55, 215]} />
+          <fog attach="fog" args={['#ffffff', 0.4, 11]} />
 
           <ambientLight intensity={0.85} />
           <hemisphereLight args={['#fff8ec', '#d9cfbc', 0.7]} />
@@ -2475,6 +2785,24 @@ export default function WeddingRouteScene() {
             <SceneContents />
           </ScrollContext.Provider>
         </Canvas>
+
+                <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 46%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.97) 40%, #ffffff 70%)',
+            opacity: Math.max(0, 1 - progressPercent / 0.075),
+          }}
+        />
+
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.75) 78%, rgba(255,255,255,0.95) 100%)',
+            opacity: Math.max(0, 1 - progressPercent / 0.24),
+          }}
+        />
 
         <div className="pointer-events-none absolute right-6 top-1/2 hidden h-40 w-px -translate-y-1/2 bg-neutral-200 md:block">
           <div

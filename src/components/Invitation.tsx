@@ -47,8 +47,8 @@ export default function Invitation() {
             Той иелері
           </p>
 
-          <p className="mt-4 font-serif text-2xl italic text-[#f3eee5] sm:text-3xl">
-            Рауанбек & Аруна
+          <p className="mt-4 font-serif text-xl italic text-[#f3eee5] sm:text-3xl">
+            (Аби)-Базархан, Сәбит-Алтынгүл
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const MUSIC_PATH = "/music/wedding-music.mp3";
+const MUSIC_PATH = "/audio/sumerki.mp3";
 
 export default function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);

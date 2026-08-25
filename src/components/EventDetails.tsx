@@ -1,7 +1,7 @@
 import Ornament from "./Ornament";
 
 const MAP_URL =
-  "https://www.google.com/maps/search/?api=1&query=Алтын+ғасыр+Ақтау";
+  "https://2gis.kz/aktau/search/%D0%90%D0%BB%D1%82%D1%8B%D0%BD%20%D2%93%D0%B0%D1%81%D1%8B%D1%80%20%D1%82%D0%BE%D0%B9%D1%85%D0%B0%D0%BD%D0%B0/firm/70000001090103888/51.183241%2C43.680039?m=51.183305%2C43.679791%2F18";
 
 export default function EventDetails() {
   return (
@@ -25,53 +25,23 @@ export default function EventDetails() {
         </h2>
 
         <div className="mx-auto mt-14 grid max-w-3xl gap-px overflow-hidden border border-white/10 bg-white/10 md:grid-cols-3">
-          {/* Күні */}
-          <article className="bg-[#292a2c] px-6 py-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#9f988d]">
-              Күні
-            </p>
-
-            <p className="mt-6 font-serif text-5xl">26</p>
-
-            <p className="mt-3 text-lg text-[#d5cec2]">
-              қыркүйек
-            </p>
-
-            <p className="mt-1 text-sm text-[#9f988d]">
-              2026 жыл
-            </p>
-          </article>
-
-          {/* Уақыты */}
-          <article className="bg-[#292a2c] px-6 py-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#9f988d]">
-              Басталуы
-            </p>
-
-            <p className="mt-9 font-serif text-5xl">
-              18:00
-            </p>
-
-            <p className="mt-5 text-sm text-[#bdb5a8]">
-              Сенбі
-            </p>
-          </article>
-
+          
           {/* Мекенжайы */}
           <article className="bg-[#292a2c] px-6 py-10">
             <p className="text-xs uppercase tracking-[0.3em] text-[#9f988d]">
               Мекенжайы
             </p>
-
-            <p className="mt-7 font-serif text-2xl">
-              Ақтау қаласы
-            </p>
-
-            <p className="mt-3 text-base leading-7 text-[#d5cec2]">
+            
+            <p className="mt-7 text-2xl leading-7 ">
               «Алтын ғасыр»
               <br />
               тойханасы
             </p>
+
+            <p className="mt-3 font-serif text-[#d5cec2]">
+              Ақтау қаласы,<br/> ​Микрорайон Шыгыс 2, 214
+            </p>
+
           </article>
         </div>
 

@@ -49,7 +49,6 @@ export default function App() {
 
       <Invitation />
       <EventDetails />
-      <Wishes />
       <RSVP />
       <Countdown />
       <Footer />

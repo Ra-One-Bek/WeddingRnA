@@ -324,7 +324,16 @@ export default function SplashScreen({
               </svg>
 
               <h1 className="splash-rise relative font-kz-2 text-4xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]">
-                {`${GROOM_NAME} пен ${BRIDE_NAME}ның`}
+                {`${GROOM_NAME}`}
+              </h1>
+              <h1 className="splash-rise relative font-kz-3 text-4xl leading-[1.15] text-slate-500 sm:text-5xl md:text-[3.4rem]">
+                пен             
+              </h1>
+              <h1 className="splash-rise relative font-kz-2 text-4xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]">
+                {`${BRIDE_NAME}ның`}
+              </h1>
+              <h1 className="splash-rise relative font-kz-2 text-4xl leading-[1.15] text-slate-500 sm:text-5xl md:text-[3.4rem]">
+                тойына
               </h1>
             </div>
 
@@ -332,7 +341,7 @@ export default function SplashScreen({
               className="splash-rise mt-6 max-w-md font-cormorant text-sm leading-relaxed tracking-[0.06em] text-[#5c686d] sm:text-base"
               style={{ animationDelay: '.12s' }}
             >
-              Шақыру билетін көргіңіз келсе батырманы басыңыз
+              Шақыру билетін ашу үшін батырманы басыңыз
             </p>
 
             <div
