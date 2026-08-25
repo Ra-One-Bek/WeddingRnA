@@ -5,7 +5,6 @@ import Hero from './components/Hero';
 import Invitation from './components/Invitation';
 import Countdown from './components/Countdown';
 import EventDetails from './components/EventDetails';
-import Wishes from './components/Wishes';
 import RSVP from './components/RSVP';
 import Footer from './components/Footer';
 import MusicPlayer from './components/MusicPlayer';
