@@ -1800,62 +1800,6 @@ const ORNAMENT_GEOMETRY = (() => {
   return g;
 })();
 
-/** Материал inline — иначе applyOpacity внутри waypoint'ов «сломает» общий. */
-function Ornament({
-  position = [0, 0, 0],
-  scale = 1,
-  rotation = [0, 0, 0],
-  color = GOLD,
-}: {
-  position?: [number, number, number];
-  scale?: number;
-  rotation?: [number, number, number];
-  color?: string;
-}) {
-  return (
-    <mesh
-      geometry={ORNAMENT_GEOMETRY}
-      position={position}
-      scale={scale}
-      rotation={rotation}
-    >
-      <meshStandardMaterial
-        color={color}
-        metalness={0.7}
-        roughness={0.35}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
-  );
-}
-
-/* --- Шаңырақ ------------------------------------------------------------ */
-
-function Shanyrak({ radius = 1.05 }: { radius?: number }) {
-  return (
-    <group>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius, 0.045, 6, 36]} />
-        <meshStandardMaterial color={GOLD} metalness={0.85} roughness={0.28} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius * 0.33, 0.028, 6, 20]} />
-        <meshStandardMaterial color={GOLD_SOFT} metalness={0.8} roughness={0.32} />
-      </mesh>
-      {[0, 1, 2].map((i) => (
-        <mesh
-          key={i}
-          rotation={[0, (i / 3) * Math.PI, 0]}
-          scale={[1, 0.3, 1]}
-        >
-          <torusGeometry args={[radius, 0.022, 5, 20, Math.PI]} />
-          <meshStandardMaterial color={GOLD_SOFT} metalness={0.8} roughness={0.34} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 /* --- Деревья (3 draw call на всю степь) --------------------------------- */
 
 const TRUNK_GEOMETRY = (() => {
