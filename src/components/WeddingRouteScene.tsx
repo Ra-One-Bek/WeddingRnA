@@ -53,7 +53,6 @@ const MARBLE = '#f6f3ee';
 const IVORY = '#eae4d8';
 const INK = '#2a2622';
 const MUTED = '#5f574d';
-const DOVE = '#aeb7c2';
 
 const DEBUG_ROUTE = false;
 
@@ -151,7 +150,7 @@ const WAYPOINTS: WaypointConfig[] = [
     side: 'center',
     offset: 0,
     forward: 9,
-    yOffset: -2.4,
+    yOffset: -2.52,
     focusYOffset: 4.4,
     lead: 0.055,
     fadeIn: 0.075,
@@ -618,6 +617,8 @@ function Plaque({
         </mesh>
       ))}
 
+      <PlaqueSprig position={[0, -h / 2 + 0.42, 0.02]} scale={0.75} />
+
       <TextStack
         items={items}
         maxWidth={w - padding * 2}
@@ -702,7 +703,7 @@ function ColumnGate({ t = GATE_T }: { t?: number }) {
   const data = useMemo(() => {
     const { point, right, tangent } = getRouteFrame(t);
     const rotY = Math.atan2(tangent.x, tangent.z);
-    const baseY = point.y - 2.9;
+    const baseY = point.y - FLOOR_DROP;
     const left = point.clone().addScaledVector(right, -gateSpread);
     const rightP = point.clone().addScaledVector(right, gateSpread);
     const top = baseY + GATE_COLUMN_HEIGHT + 1.62;
@@ -825,121 +826,6 @@ function AisleCandles({ count = 12 }: { count?: number }) {
   );
 }
 
-/* ---------------------------------------------------------------------- */
-/* Белые птицы                                                             */
-/* ---------------------------------------------------------------------- */
-
-const WING_GEOMETRY = (() => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(
-      [0, 0, 0, 1.15, 0.14, -0.3, 1.15, -0.04, 0.34],
-      3,
-    ),
-  );
-  g.computeVertexNormals();
-  return g;
-})();
-
-const BODY_GEOMETRY = new THREE.SphereGeometry(0.13, 10, 8);
-
-const BIRD_MATERIAL = new THREE.MeshStandardMaterial({
-  color: DOVE,
-  roughness: 0.85,
-  metalness: 0,
-  side: THREE.DoubleSide,
-  flatShading: true,
-});
-
-function BirdFlock({
-  count = 4,
-  height = 15,
-  z = -20,
-  span = 120,
-  speed = 3.4,
-  seed = 0,
-}: {
-  count?: number;
-  height?: number;
-  z?: number;
-  span?: number;
-  speed?: number;
-  seed?: number;
-}) {
-  const birds = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        dx: -i * 2.6,
-        dz: (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * 2.1,
-        dy: i * 0.5,
-        phase: seed + i * 1.7,
-      })),
-    [count, seed],
-  );
-
-  const groups = useRef<(THREE.Group | null)[]>([]);
-  const leftWings = useRef<(THREE.Mesh | null)[]>([]);
-  const rightWings = useRef<(THREE.Mesh | null)[]>([]);
-
-  useFrame(({ clock }) => {
-    const time = clock.getElapsedTime();
-    const travel = (time * speed + seed * 17) % span;
-
-    for (let i = 0; i < birds.length; i++) {
-      const b = birds[i];
-      const g = groups.current[i];
-      if (!g) continue;
-
-      g.position.set(
-        -span / 2 + travel + b.dx,
-        height + b.dy + Math.sin(time * 0.55 + b.phase) * 0.8,
-        z + b.dz,
-      );
-
-      const flap = Math.sin(time * 5.5 + b.phase) * 0.62;
-      const l = leftWings.current[i];
-      const r = rightWings.current[i];
-      if (l) l.rotation.z = -flap;
-      if (r) r.rotation.z = flap;
-    }
-  });
-
-  return (
-    <group>
-      {birds.map((_, i) => (
-        <group
-          key={i}
-          rotation={[0, Math.PI / 2, 0]}
-          ref={(el) => {
-            groups.current[i] = el;
-          }}
-        >
-          <mesh
-            geometry={BODY_GEOMETRY}
-            material={BIRD_MATERIAL}
-            scale={[1.9, 0.7, 0.7]}
-          />
-          <mesh
-            geometry={WING_GEOMETRY}
-            material={BIRD_MATERIAL}
-            ref={(el) => {
-              rightWings.current[i] = el;
-            }}
-          />
-          <mesh
-            geometry={WING_GEOMETRY}
-            material={BIRD_MATERIAL}
-            scale={[-1, 1, 1]}
-            ref={(el) => {
-              leftWings.current[i] = el;
-            }}
-          />
-        </group>
-      ))}
-    </group>
-  );
-}
 
 /* ---------------------------------------------------------------------- */
 /* Арка на маршруте                                                        */
@@ -956,32 +842,28 @@ function DecorativeArch() {
         <meshStandardMaterial color={GOLD} roughness={0.32} metalness={0.8} />
       </mesh>
 
-      {[-radius, radius].map((x, i) => (
-        <mesh key={`leg-${i}`} position={[x, -1.5, 0]}>
-          <cylinderGeometry args={[0.06, 0.075, 3.0, 12]} />
+            {[-radius, radius].map((x, i) => (
+        <mesh key={`leg-${i}`} position={[x, -0.96, 0]}>
+          <cylinderGeometry args={[0.06, 0.075, 1.92, 12]} />
           <meshStandardMaterial color={GOLD} roughness={0.32} metalness={0.8} />
         </mesh>
       ))}
 
       {[-radius, radius].map((x, i) => (
-        <mesh key={`foot-${i}`} position={[x, -3.05, 0]}>
+        <mesh key={`foot-${i}`} position={[x, -1.88, 0]}>
           <cylinderGeometry args={[0.3, 0.36, 0.16, 16]} />
           <meshStandardMaterial color={MARBLE} roughness={0.6} />
         </mesh>
       ))}
 
-      {[0.35, 1.0, Math.PI / 2, Math.PI - 1.0, Math.PI - 0.35].map((angle, i) => (
-        <mesh
-          key={`orn-${i}`}
-          position={[Math.cos(angle) * radius, Math.sin(angle) * radius, 0]}
-        >
-          <sphereGeometry args={[0.15, 14, 12]} />
-          <meshStandardMaterial
-            color={i === 2 ? GOLD_SOFT : IVORY}
-            roughness={0.55}
-            metalness={i === 2 ? 0.7 : 0.1}
-          />
-        </mesh>
+      {[0.3, 0.85, Math.PI / 2, Math.PI - 0.85, Math.PI - 0.3].map((angle, i) => (
+        <FlowerCluster
+          key={`flo-${i}`}
+          position={[Math.cos(angle) * radius, Math.sin(angle) * radius, 0.1]}
+          scale={i === 2 ? 1.5 : 1.15}
+          rotation={angle - Math.PI / 2}
+          tone={i % 2 === 0 ? '#ffffff' : CREAM}
+        />
       ))}
 
       <Text
@@ -1297,6 +1179,10 @@ function FinalePavilion() {
           <planeGeometry args={[3.4, 0.014]} />
           <meshStandardMaterial color={GOLD_SOFT} />
         </mesh>
+        
+        <FlowerCluster position={[-2.2, ruleBottom - 0.5, 0.1]} scale={1.4} />
+        <FlowerCluster position={[2.2, ruleBottom - 0.5, 0.1]} scale={1.4} tone={CREAM} />
+        <FlowerCluster position={[0, ruleTop + 0.7, 0.1]} scale={1.1} />
 
         <group position={[0, textCenterY, 0.06]}>
           <TextStack
@@ -1567,52 +1453,92 @@ function RouteContent() {
 }
 
 /* ---------------------------------------------------------------------- */
-/* ДЕКОР: степь, аул, кони, деревья, орнамент                              */
+/* ДЕКОР: свадебный зал — белый / мокрый асфальт / золото                  */
 /* ---------------------------------------------------------------------- */
 
-const SHOW_GROUND = true;
-const SHOW_HILLS = true;
-const SHOW_AUL = true;
-const SHOW_HORSES = true;
+const SHOW_FLOOR = true;
+const SHOW_DRAPERY = true;
+const SHOW_TABLES = true;
+const SHOW_LIGHTS = true;
+const SHOW_HEDGE = true;
 
-/** Тёплая приглушённая палитра. Никакой «радуги». */
-const SAND = '#e9dfcd';
-const SAND_EDGE = 'rgba(233,223,205,0)';
-const SAGE = '#93a08a';
-const SAGE_DEEP = '#7c7b46';
-const OLIVE = '#a9b490';
-const BARK = '#8b7a66';
-const FELT = '#f7f3ea';
-const FELT_SHADE = '#e5dccd';
-const CLAY = '#b98a6a';
-const HORSE_TONE = '#8c8e75';
-const HILL_TONE = '#dcd7cc';
-const BLUSH = '#efe1d6';
+const ASPHALT = '#3b4046';
+const ASPHALT_SOFT = '#5a616a';
+const LINEN = '#fdfaf5';
+const CREAM = '#f3ece1';
+const GREENERY = '#414b46';
+const GREENERY_SOFT = '#55605a';
+const BULB = '#ffeec6';
 
-const GROUND_Y = -0.95;
+const FLOOR_DROP = GROUND_DROP + 0.02;
+const ROUTE_LENGTH = ROUTE_CURVE.getLength();
 
-/** Детерминированный «рандом» — одинаковая сцена на всех устройствах. */
+/** Детерминированный «рандом» — сцена одинакова на всех устройствах. */
 function rnd(seed: number) {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
 
-/** Бюджет декора: на мобиле меньше инстансов. */
+/** Точка на полу зала. Пол повторяет высоту маршрута. */
+function floorPoint(t: number, lateral: number, forward = 0) {
+  const { point, right, tangent } = getRouteFrame(t);
+  const p = point
+    .clone()
+    .addScaledVector(right, lateral)
+    .addScaledVector(tangent, forward);
+  p.y = point.y - FLOOR_DROP;
+  return p;
+}
+
+/** То же, но с продолжением за края маршрута (u может быть <0 или >1). */
+function floorPointExt(u: number, lateral: number) {
+  if (u >= 0 && u <= 1) return floorPoint(u, lateral);
+  const t = u < 0 ? 0 : 1;
+  const { point, right, tangent } = getRouteFrame(t);
+  const p = point
+    .clone()
+    .addScaledVector(right, lateral)
+    .addScaledVector(tangent, (u - t) * ROUTE_LENGTH);
+  p.y = point.y - FLOOR_DROP;
+  return p;
+}
+
+function facing(x: number, z: number) {
+  return Math.atan2(x, z);
+}
+
+/** Склейка геометрий в одну — экономит draw call'ы. */
+function mergeGeoms(parts: THREE.BufferGeometry[]) {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  parts.forEach((part) => {
+    const g = part.index ? part.toNonIndexed() : part;
+    const p = g.attributes.position.array as ArrayLike<number>;
+    const n = g.attributes.normal.array as ArrayLike<number>;
+    for (let i = 0; i < p.length; i++) pos.push(p[i]);
+    for (let i = 0; i < n.length; i++) nor.push(n[i]);
+  });
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return out;
+}
+
 function useDecorBudget() {
-  const { isMobile, offsetScale } = useResponsive();
+  const { isMobile } = useResponsive();
   return useMemo(
     () => ({
       isMobile,
-      offsetScale,
-      trees: isMobile ? 18 : 34,
-      grass: isMobile ? 130 : 300,
-      petals: isMobile ? 60 : 130,
-      yurts: isMobile ? 3 : 5,
-      horses: isMobile ? 4 : 7,
-      clouds: isMobile ? 10 : 22,
-      mist: isMobile ? 8 : 16,
+      tables: isMobile ? 4 : 8,
+      seats: isMobile ? 5 : 6,
+      topiary: isMobile ? 14 : 26,
+      hedge: isMobile ? 24 : 48,
+      petals: isMobile ? 70 : 150,
+      drapes: isMobile ? 12 : 22,
+      bulbs: isMobile ? 30 : 60,
+      chandeliers: isMobile ? 2 : 4,
     }),
-    [isMobile, offsetScale],
+    [isMobile],
   );
 }
 
@@ -1648,7 +1574,7 @@ function InstancedGroup({
     const e = new THREE.Euler();
     const s = new THREE.Vector3();
     const c = new THREE.Color();
-    let hasColor = false;
+    const hasColor = items.some((it) => it.color);
 
     items.forEach((it, i) => {
       e.set(it.rx ?? 0, it.r ?? 0, 0);
@@ -1658,10 +1584,9 @@ function InstancedGroup({
       else s.setScalar(1);
       m.compose(it.p, q, s);
       mesh.setMatrixAt(i, m);
-      if (it.color) {
-        c.set(it.color);
+      if (hasColor) {
+        c.set(it.color ?? '#ffffff');
         mesh.setColorAt(i, c);
-        hasColor = true;
       }
     });
 
@@ -1682,306 +1607,645 @@ function InstancedGroup({
   );
 }
 
-/* --- Земля --------------------------------------------------------------- */
+/* --- Пол: полированный мокрый асфальт ----------------------------------- */
 
-function SteppeGround() {
+function makeFloorTexture() {
+  const w = 128;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  // Поперёк зала: белый по краям, тёмный в центре.
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.14, '#e6e8ea');
+  grad.addColorStop(0.3, ASPHALT_SOFT);
+  grad.addColorStop(0.46, ASPHALT);
+  grad.addColorStop(0.54, ASPHALT);
+  grad.addColorStop(0.7, ASPHALT_SOFT);
+  grad.addColorStop(0.86, '#e6e8ea');
+  grad.addColorStop(1, '#ffffff');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Швы плит поперёк прохода.
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 1.5;
+  [0, h / 2].forEach((y) => {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  });
+
+  // Влажные блики.
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 5; i++) {
+    const x = 18 + rnd(i * 3.3) * (w - 36);
+    ctx.fillRect(x, 0, 2 + rnd(i * 7.7) * 4, h);
+  }
+  ctx.globalAlpha = 1;
+
+  return canvas;
+}
+
+function BanquetFloor() {
   const texture = useMemo(() => {
     if (typeof document === 'undefined') return null;
-    const size = 256;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const grad = ctx.createRadialGradient(
-      size / 2, size / 2, 0,
-      size / 2, size / 2, size / 2,
-    );
-    grad.addColorStop(0, SAND);
-    grad.addColorStop(0.45, SAND);
-    grad.addColorStop(0.8, 'rgba(224,213,193,0.55)');
-    grad.addColorStop(1, SAND_EDGE);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-    const tex = new THREE.CanvasTexture(canvas);
+    const tex = new THREE.CanvasTexture(makeFloorTexture());
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 30);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }, []);
 
-  if (!SHOW_GROUND || !texture) return null;
+  const geometry = useMemo(() => {
+    const halfWidth = 36;
+    const from = -0.35;
+    const to = 1.3;
+    const segments = 96;
+
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (let i = 0; i <= segments; i++) {
+      const u = from + ((to - from) * i) / segments;
+      const a = floorPointExt(u, -halfWidth);
+      const b = floorPointExt(u, halfWidth);
+      positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      uvs.push(0, u, 1, u);
+      if (i < segments) {
+        const o = i * 2;
+        indices.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
+      }
+    }
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    return g;
+  }, []);
+
+  if (!SHOW_FLOOR || !texture) return null;
 
   return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[0, GROUND_Y, -24]}
-      renderOrder={-2}
-    >
-      <circleGeometry args={[230, 48]} />
-      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    <mesh geometry={geometry} renderOrder={-2}>
+      <meshLambertMaterial map={texture} />
     </mesh>
   );
 }
 
-/* --- Далёкие холмы (2 draw call) ---------------------------------------- */
+/* --- Мягкие отсветы на полу --------------------------------------------- */
 
-function makeHillGeometry(peaks: [number, number][], span: number) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-span, 0);
-  peaks.forEach(([x, y], i) => {
-    const prev = i === 0 ? [-span, 0] : peaks[i - 1];
-    shape.quadraticCurveTo((prev[0] + x) / 2, y * 1.15, x, y);
+let glowTextureCache: THREE.Texture | null = null;
+
+function getGlowTexture() {
+  if (glowTextureCache) return glowTextureCache;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,240,205,0.9)');
+    g.addColorStop(0.45, 'rgba(255,236,195,0.35)');
+    g.addColorStop(1, 'rgba(255,236,195,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  glowTextureCache = tex;
+  return tex;
+}
+
+const FLAT_PLANE_GEO = (() => {
+  const g = new THREE.PlaneGeometry(1, 1);
+  g.rotateX(-Math.PI / 2);
+  return g;
+})();
+
+let glowMaterialCache: THREE.MeshBasicMaterial | null = null;
+
+function getGlowMaterial() {
+  if (glowMaterialCache) return glowMaterialCache;
+  glowMaterialCache = new THREE.MeshBasicMaterial({
+    map: getGlowTexture(),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0.55,
   });
-  shape.lineTo(span, 0);
-  shape.lineTo(span, -8);
-  shape.lineTo(-span, -8);
-  shape.closePath();
-  return new THREE.ShapeGeometry(shape, 8);
+  return glowMaterialCache;
 }
 
-const HILLS_FAR = makeHillGeometry(
-  [[-120, 14], [-72, 7], [-30, 21], [16, 9], [62, 18], [110, 8]],
-  165,
-);
-const HILLS_NEAR = makeHillGeometry(
-  [[-95, 8], [-40, 15], [10, 6], [55, 13], [105, 5]],
-  145,
-);
+/* --- Драпировки по периметру -------------------------------------------- */
 
-function DistantHills() {
-  if (!SHOW_HILLS) return null;
-  return (
-    <group>
-      <mesh geometry={HILLS_FAR} position={[0, GROUND_Y, -195]}>
-        <meshBasicMaterial color={HILL_TONE} transparent opacity={0.75} />
-      </mesh>
-      <mesh geometry={HILLS_NEAR} position={[-20, GROUND_Y, -150]}>
-        <meshBasicMaterial color="#d3cec2" transparent opacity={0.7} />
-      </mesh>
-    </group>
-  );
-}
-
-/* --- Казахский орнамент «қошқар мүйіз» ---------------------------------- */
-
-function buildHorn(dir: number) {
-  const steps = 24;
-  const turns = Math.PI * 2 * 1.25;
-  const pivotX = dir * 0.34;
-  const pivotY = 0.4;
-  const R0 = 0.4;
-
-  const outer: THREE.Vector2[] = [];
-  const inner: THREE.Vector2[] = [];
-
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const a = u * turns;
-    const r = R0 * Math.exp(-0.3 * a);
-    const th = -Math.PI / 2 + dir * a;
-    const cx = pivotX + Math.cos(th) * r;
-    const cy = pivotY + Math.sin(th) * r;
-    const w = 0.105 * (1 - u) + 0.012;
-    outer.push(new THREE.Vector2(cx + Math.cos(th) * w, cy + Math.sin(th) * w));
-    inner.push(new THREE.Vector2(cx - Math.cos(th) * w, cy - Math.sin(th) * w));
+const DRAPE_PANEL_GEO = (() => {
+  const g = new THREE.PlaneGeometry(1, 1, 10, 1);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    pos.setZ(i, Math.sin(x * Math.PI * 5) * 0.07 * (y + 0.5));
   }
-
-  const shape = new THREE.Shape();
-  shape.moveTo(outer[0].x, outer[0].y);
-  outer.forEach((p) => shape.lineTo(p.x, p.y));
-  for (let i = inner.length - 1; i >= 0; i--) shape.lineTo(inner[i].x, inner[i].y);
-  shape.closePath();
-  return shape;
-}
-
-const ORNAMENT_GEOMETRY = (() => {
-  const drop = new THREE.Shape();
-  drop.absellipse(0, 0.3, 0.07, 0.17, 0, Math.PI * 2, false, 0);
-  const g = new THREE.ShapeGeometry([buildHorn(-1), buildHorn(1), drop], 10);
-  g.center();
-  return g;
-})();
-
-/* --- Деревья (3 draw call на всю степь) --------------------------------- */
-
-const TRUNK_GEOMETRY = (() => {
-  const g = new THREE.CylinderGeometry(0.09, 0.16, 1, 6);
   g.translate(0, 0.5, 0);
-  return g;
-})();
-const CROWN_GEOMETRY = new THREE.IcosahedronGeometry(1, 0);
-const POPLAR_GEOMETRY = (() => {
-  const g = new THREE.ConeGeometry(0.5, 1, 7);
-  g.translate(0, 0.5, 0);
-  return g;
-})();
-
-const TRUNK_MATERIAL = new THREE.MeshLambertMaterial({ color: BARK });
-const CROWN_MATERIAL = new THREE.MeshLambertMaterial({
-  color: '#ffffff',
-  flatShading: true,
-});
-const POPLAR_MATERIAL = new THREE.MeshLambertMaterial({
-  color: '#ffffff',
-  flatShading: true,
-});
-
-const CROWN_TONES = [SAGE, SAGE_DEEP, OLIVE, '#9caa8d'];
-
-function SteppeTrees() {
-  const { trees, offsetScale } = useDecorBudget();
-
-  const layout = useMemo(() => {
-    const trunks: InstanceItem[] = [];
-    const crowns: InstanceItem[] = [];
-    const poplars: InstanceItem[] = [];
-
-    for (let i = 0; i < trees; i++) {
-      const t = 0.04 + rnd(i * 3.7) * 0.88;
-      const { point, right, tangent } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-      const dist = (7.5 + rnd(i * 9.1) * 14) * (0.6 + offsetScale * 0.4);
-
-      const p = point
-        .clone()
-        .addScaledVector(right, side * dist)
-        .addScaledVector(tangent, (rnd(i * 5.9) - 0.5) * 7);
-      p.y = GROUND_Y;
-
-      const h = 2.6 + rnd(i * 12.3) * 2.8;
-      const rot = rnd(i * 21.1) * Math.PI * 2;
-      const tone = CROWN_TONES[Math.floor(rnd(i * 31.5) * CROWN_TONES.length)];
-      const tall = rnd(i * 17.7) > 0.55;
-
-      if (tall) {
-        trunks.push({ p, s: [0.75, h * 0.3, 0.75], r: rot });
-        poplars.push({
-          p: new THREE.Vector3(p.x, p.y + h * 0.24, p.z),
-          s: [h * 0.34, h * 0.82, h * 0.34],
-          r: rot,
-          color: tone,
-        });
-      } else {
-        const crownR = h * 0.33;
-        trunks.push({ p, s: [1, h * 0.46, 1], r: rot });
-        crowns.push({
-          p: new THREE.Vector3(p.x, p.y + h * 0.46 + crownR * 0.7, p.z),
-          s: [crownR * 1.15, crownR, crownR * 1.1],
-          r: rot,
-          color: tone,
-        });
-      }
-    }
-
-    return { trunks, crowns, poplars };
-  }, [trees, offsetScale]);
-
-  return (
-    <group>
-      <InstancedGroup
-        geometry={TRUNK_GEOMETRY}
-        material={TRUNK_MATERIAL}
-        items={layout.trunks}
-      />
-      <InstancedGroup
-        geometry={CROWN_GEOMETRY}
-        material={CROWN_MATERIAL}
-        items={layout.crowns}
-      />
-      <InstancedGroup
-        geometry={POPLAR_GEOMETRY}
-        material={POPLAR_MATERIAL}
-        items={layout.poplars}
-      />
-    </group>
-  );
-}
-
-/* --- Ковыль (1 draw call, лёгкое покачивание в вершинном шейдере) -------- */
-
-const GRASS_TUFT_GEOMETRY = (() => {
-  const pos: number[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI + 0.4;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    const w = 0.055;
-    const tipX = (i - 1) * 0.17;
-    const tipY = 0.85 + i * 0.09;
-    const push = (x: number, y: number) => pos.push(x * ca, y, x * sa);
-    push(-w, 0);
-    push(w, 0);
-    push(tipX, tipY);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
   return g;
 })();
 
-const GRASS_TIME = { value: 0 };
-const GRASS_MATERIAL = (() => {
-  const m = new THREE.MeshLambertMaterial({
-    color: '#ffffff',
-    side: THREE.DoubleSide,
-  });
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = GRASS_TIME;
-    shader.vertexShader =
-      'uniform float uTime;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-         float ph = instanceMatrix[3].x * 0.6 + instanceMatrix[3].z * 0.85;
-         float sway = sin(uTime * 1.05 + ph) * 0.06 * transformed.y;
-         transformed.x += sway;
-         transformed.z += sway * 0.6;`,
-      );
-  };
-  return m;
+const DRAPE_MATERIAL = new THREE.MeshLambertMaterial({
+  color: '#ffffff',
+  side: THREE.DoubleSide,
+});
+
+const RAIL_MATERIAL = new THREE.MeshStandardMaterial({
+  color: GOLD_SOFT,
+  metalness: 0.75,
+  roughness: 0.35,
+});
+
+const GOLD_MATERIAL = new THREE.MeshStandardMaterial({
+  color: GOLD,
+  metalness: 0.78,
+  roughness: 0.32,
+});
+
+const DRAPE_LATERAL = 30;
+const DRAPE_HEIGHT = 13;
+
+function HallDrapery() {
+  const { drapes } = useDecorBudget();
+
+  const panels = useMemo(() => {
+    const list: InstanceItem[] = [];
+    const perSide = Math.max(Math.floor(drapes / 2), 2);
+
+    [-1, 1].forEach((sign) => {
+      for (let i = 0; i < perSide; i++) {
+        const u = -0.2 + (i / (perSide - 1)) * 1.35;
+        const p = floorPointExt(u, sign * DRAPE_LATERAL);
+        const { right } = getRouteFrame(THREE.MathUtils.clamp(u, 0, 1));
+        list.push({
+          p,
+          s: [5.4, DRAPE_HEIGHT, 1],
+          r: facing(-sign * right.x, -sign * right.z),
+          color: i % 2 === 0 ? '#ffffff' : CREAM,
+        });
+      }
+    });
+
+    return list;
+  }, [drapes]);
+
+  const rails = useMemo(
+    () =>
+      [-1, 1].map((sign) => {
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i <= 40; i++) {
+          const p = floorPointExt(-0.22 + (i / 40) * 1.4, sign * DRAPE_LATERAL);
+          p.y += DRAPE_HEIGHT + 0.15;
+          pts.push(p);
+        }
+        return new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(pts),
+          60,
+          0.07,
+          5,
+          false,
+        );
+      }),
+    [],
+  );
+
+  if (!SHOW_DRAPERY) return null;
+
+  return (
+    <group>
+      <InstancedGroup
+        geometry={DRAPE_PANEL_GEO}
+        material={DRAPE_MATERIAL}
+        items={panels}
+      />
+      {rails.map((g, i) => (
+        <mesh key={i} geometry={g} material={RAIL_MATERIAL} />
+      ))}
+    </group>
+  );
+}
+
+/* --- Гирлянды с лампочками ---------------------------------------------- */
+
+const BULB_GEOMETRY = new THREE.SphereGeometry(0.085, 8, 6);
+const BULB_MATERIAL = new THREE.MeshBasicMaterial({ color: BULB });
+const WIRE_MATERIAL = new THREE.MeshBasicMaterial({ color: '#b9ab8c' });
+
+const STRING_LATERAL = 19;
+const STRING_HEIGHT = 6.4;
+
+function stringLightPoint(u: number, sign: number) {
+  const p = floorPointExt(u, sign * STRING_LATERAL);
+  p.y += STRING_HEIGHT - Math.abs(Math.sin(u * Math.PI * 11)) * 0.8;
+  return p;
+}
+
+function StringLights() {
+  const { bulbs } = useDecorBudget();
+
+  const wires = useMemo(
+    () =>
+      [-1, 1].map((sign) => {
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i <= 110; i++) {
+          pts.push(stringLightPoint(-0.12 + (i / 110) * 1.24, sign));
+        }
+        return new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(pts),
+          130,
+          0.016,
+          3,
+          false,
+        );
+      }),
+    [],
+  );
+
+  const lamps = useMemo(() => {
+    const list: InstanceItem[] = [];
+    const perSide = Math.max(Math.floor(bulbs / 2), 4);
+    [-1, 1].forEach((sign) => {
+      for (let i = 0; i < perSide; i++) {
+        const p = stringLightPoint(-0.1 + (i / (perSide - 1)) * 1.2, sign);
+        p.y -= 0.12;
+        list.push({ p, s: 0.85 + rnd(i * 5.3) * 0.4 });
+      }
+    });
+    return list;
+  }, [bulbs]);
+
+  if (!SHOW_LIGHTS) return null;
+
+  return (
+    <group>
+      {wires.map((g, i) => (
+        <mesh key={i} geometry={g} material={WIRE_MATERIAL} />
+      ))}
+      <InstancedGroup
+        geometry={BULB_GEOMETRY}
+        material={BULB_MATERIAL}
+        items={lamps}
+      />
+    </group>
+  );
+}
+
+/* --- Люстры над проходом ------------------------------------------------ */
+
+const CHANDELIER_GEO = (() => {
+  const parts: THREE.BufferGeometry[] = [];
+
+  const outer = new THREE.TorusGeometry(0.92, 0.035, 5, 26);
+  outer.rotateX(Math.PI / 2);
+  parts.push(outer);
+
+  const inner = new THREE.TorusGeometry(0.5, 0.028, 5, 20);
+  inner.rotateX(Math.PI / 2);
+  inner.translate(0, 0.42, 0);
+  parts.push(inner);
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const cup = new THREE.CylinderGeometry(0.07, 0.05, 0.13, 8);
+    cup.translate(Math.cos(a) * 0.92, 0.09, Math.sin(a) * 0.92);
+    parts.push(cup);
+
+    const spoke = new THREE.BoxGeometry(0.02, 0.44, 0.02);
+    spoke.translate(Math.cos(a) * 0.7, 0.24, Math.sin(a) * 0.7);
+    parts.push(spoke);
+  }
+
+  return mergeGeoms(parts);
 })();
 
-const GRASS_TONES = [SAGE, OLIVE, '#b7bd9d', '#9fac91'];
+const CHAIN_GEOMETRY = (() => {
+  const g = new THREE.CylinderGeometry(0.014, 0.014, 1, 5);
+  g.translate(0, 0.5, 0);
+  return g;
+})();
 
-function SteppeGrass() {
-  const { grass, offsetScale } = useDecorBudget();
+function Chandeliers() {
+  const { chandeliers } = useDecorBudget();
+
+  const parts = useMemo(() => {
+    const body: InstanceItem[] = [];
+    const chain: InstanceItem[] = [];
+    const lamps: InstanceItem[] = [];
+    const glow: InstanceItem[] = [];
+
+    for (let i = 0; i < chandeliers; i++) {
+      const t = 0.2 + (i / Math.max(chandeliers - 1, 1)) * 0.62;
+      const base = floorPoint(t, 0);
+      const p = new THREE.Vector3(base.x, base.y + 7.1, base.z);
+
+      body.push({ p, s: 1.15 });
+      chain.push({ p: new THREE.Vector3(p.x, p.y + 0.42, p.z), s: [1, 3.2, 1] });
+      glow.push({
+        p: new THREE.Vector3(base.x, base.y + 0.03, base.z),
+        s: 9,
+      });
+
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        lamps.push({
+          p: new THREE.Vector3(
+            p.x + Math.cos(a) * 1.06,
+            p.y + 0.24,
+            p.z + Math.sin(a) * 1.06,
+          ),
+          s: 1.1,
+        });
+      }
+    }
+
+    return { body, chain, lamps, glow };
+  }, [chandeliers]);
+
+  if (!SHOW_LIGHTS) return null;
+
+  return (
+    <group>
+      <InstancedGroup geometry={CHAIN_GEOMETRY} material={RAIL_MATERIAL} items={parts.chain} />
+      <InstancedGroup geometry={CHANDELIER_GEO} material={GOLD_MATERIAL} items={parts.body} />
+      <InstancedGroup geometry={BULB_GEOMETRY} material={BULB_MATERIAL} items={parts.lamps} />
+      <InstancedGroup
+        geometry={FLAT_PLANE_GEO}
+        material={getGlowMaterial()}
+        items={parts.glow}
+        renderOrder={2}
+      />
+    </group>
+  );
+}
+
+/* --- Банкетные столы и стулья ------------------------------------------- */
+
+const TABLE_LINEN_GEO = (() => {
+  const skirt = new THREE.CylinderGeometry(0.95, 1.08, 0.8, 18, 1, true);
+  skirt.translate(0, 0.4, 0);
+  const top = new THREE.CylinderGeometry(0.98, 0.98, 0.07, 18);
+  top.translate(0, 0.83, 0);
+  return mergeGeoms([skirt, top]);
+})();
+
+const TABLE_RING_GEO = (() => {
+  const g = new THREE.TorusGeometry(0.99, 0.02, 5, 24);
+  g.rotateX(Math.PI / 2);
+  g.translate(0, 0.86, 0);
+  return g;
+})();
+
+const VASE_GEOMETRY = (() => {
+  const stem = new THREE.CylinderGeometry(0.07, 0.11, 0.42, 10);
+  stem.translate(0, 0.21, 0);
+  const foot = new THREE.CylinderGeometry(0.14, 0.16, 0.05, 10);
+  foot.translate(0, 0.025, 0);
+  return mergeGeoms([stem, foot]);
+})();
+
+const BLOOM_GEOMETRY = new THREE.IcosahedronGeometry(0.3, 1);
+
+const CHAIR_GEOMETRY = (() => {
+  const parts: THREE.BufferGeometry[] = [];
+  const leg = (x: number, z: number) => {
+    const g = new THREE.BoxGeometry(0.055, 0.46, 0.055);
+    g.translate(x, 0.23, z);
+    return g;
+  };
+  parts.push(leg(-0.19, -0.17), leg(0.19, -0.17), leg(-0.19, 0.17), leg(0.19, 0.17));
+
+  const seat = new THREE.BoxGeometry(0.46, 0.07, 0.44);
+  seat.translate(0, 0.5, 0);
+  parts.push(seat);
+
+  const post = (x: number) => {
+    const g = new THREE.BoxGeometry(0.05, 0.62, 0.05);
+    g.translate(x, 0.84, -0.2);
+    return g;
+  };
+  parts.push(post(-0.19), post(0.19));
+
+  const rail = new THREE.BoxGeometry(0.45, 0.09, 0.055);
+  rail.translate(0, 1.11, -0.2);
+  parts.push(rail);
+
+  const mid = new THREE.BoxGeometry(0.37, 0.05, 0.04);
+  mid.translate(0, 0.87, -0.2);
+  parts.push(mid);
+
+  return mergeGeoms(parts);
+})();
+
+const LINEN_MATERIAL = new THREE.MeshLambertMaterial({
+  color: LINEN,
+  side: THREE.DoubleSide,
+});
+const CHAIR_MATERIAL = new THREE.MeshStandardMaterial({
+  color: GOLD_SOFT,
+  metalness: 0.6,
+  roughness: 0.4,
+});
+const BLOOM_MATERIAL = new THREE.MeshLambertMaterial({
+  color: '#ffffff',
+  flatShading: true,
+});
+const GLASS_MATERIAL = new THREE.MeshStandardMaterial({
+  color: '#eef0f2',
+  metalness: 0.35,
+  roughness: 0.22,
+});
+
+const BLOOM_TONES = ['#ffffff', LINEN, CREAM, '#f7f2e8'];
+
+function BanquetTables() {
+  const { tables, seats } = useDecorBudget();
+
+  const parts = useMemo(() => {
+    const cloth: InstanceItem[] = [];
+    const ring: InstanceItem[] = [];
+    const vase: InstanceItem[] = [];
+    const bloom: InstanceItem[] = [];
+    const chair: InstanceItem[] = [];
+
+    for (let i = 0; i < tables; i++) {
+      const t = 0.06 + rnd(i * 4.2) * 0.86;
+      const side = i % 2 === 0 ? -1 : 1;
+      const dist = 16 + rnd(i * 8.8) * 10;
+      const base = floorPoint(t, side * dist, (rnd(i * 5.1) - 0.5) * 8);
+      const s = 1.05 + rnd(i * 3.3) * 0.12;
+      const at = (y: number) => new THREE.Vector3(base.x, base.y + y * s, base.z);
+
+      cloth.push({ p: base, s });
+      ring.push({ p: base, s });
+      vase.push({ p: at(0.86), s });
+      bloom.push({
+        p: at(1.42),
+        s: s * (0.85 + rnd(i * 9.1) * 0.3),
+        r: rnd(i * 12.7) * Math.PI * 2,
+        color: BLOOM_TONES[Math.floor(rnd(i * 16.3) * BLOOM_TONES.length)],
+      });
+
+      for (let k = 0; k < seats; k++) {
+        const a = (k / seats) * Math.PI * 2 + rnd(i * 2.9);
+        const cp = new THREE.Vector3(
+          base.x + Math.cos(a) * 1.75 * s,
+          base.y,
+          base.z + Math.sin(a) * 1.75 * s,
+        );
+        chair.push({ p: cp, s, r: facing(base.x - cp.x, base.z - cp.z) });
+      }
+    }
+
+    return { cloth, ring, vase, bloom, chair };
+  }, [tables, seats]);
+
+  if (!SHOW_TABLES) return null;
+
+  return (
+    <group>
+      <InstancedGroup geometry={TABLE_LINEN_GEO} material={LINEN_MATERIAL} items={parts.cloth} />
+      <InstancedGroup geometry={TABLE_RING_GEO} material={GOLD_MATERIAL} items={parts.ring} />
+      <InstancedGroup geometry={VASE_GEOMETRY} material={GLASS_MATERIAL} items={parts.vase} />
+      <InstancedGroup geometry={BLOOM_GEOMETRY} material={BLOOM_MATERIAL} items={parts.bloom} />
+      <InstancedGroup geometry={CHAIR_GEOMETRY} material={CHAIR_MATERIAL} items={parts.chair} />
+    </group>
+  );
+}
+
+/* --- Топиарии в белых кашпо --------------------------------------------- */
+
+const PLANTER_GEOMETRY = (() => {
+  const pot = new THREE.CylinderGeometry(0.36, 0.27, 0.56, 12);
+  pot.translate(0, 0.28, 0);
+  const rim = new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12);
+  rim.translate(0, 0.56, 0);
+  return mergeGeoms([pot, rim]);
+})();
+
+const STEM_GEOMETRY = (() => {
+  const g = new THREE.CylinderGeometry(0.05, 0.065, 1, 6);
+  g.translate(0, 0.5, 0);
+  return g;
+})();
+
+const BALL_GEOMETRY = new THREE.IcosahedronGeometry(0.45, 1);
+const CONE_GEOMETRY = (() => {
+  const g = new THREE.ConeGeometry(0.38, 2, 8);
+  g.translate(0, 1, 0);
+  return g;
+})();
+
+const PLANTER_MATERIAL = new THREE.MeshLambertMaterial({ color: MARBLE });
+const STEM_MATERIAL = new THREE.MeshLambertMaterial({ color: '#6b6f6c' });
+const FOLIAGE_MATERIAL = new THREE.MeshLambertMaterial({
+  color: '#ffffff',
+  flatShading: true,
+});
+
+const FOLIAGE_TONES = [GREENERY, GREENERY_SOFT, '#4b544f', '#3a423e'];
+
+function TopiaryGarden() {
+  const { topiary } = useDecorBudget();
+
+  const parts = useMemo(() => {
+    const planter: InstanceItem[] = [];
+    const stem: InstanceItem[] = [];
+    const ball: InstanceItem[] = [];
+    const cone: InstanceItem[] = [];
+
+    for (let i = 0; i < topiary; i++) {
+      const t = 0.02 + rnd(i * 3.7) * 0.94;
+      const side = i % 2 === 0 ? -1 : 1;
+      const dist = 11 + rnd(i * 9.1) * 5;
+      const p = floorPoint(t, side * dist, (rnd(i * 5.9) - 0.5) * 5);
+      const s = 0.95 + rnd(i * 12.3) * 0.5;
+      const tone = FOLIAGE_TONES[Math.floor(rnd(i * 31.5) * FOLIAGE_TONES.length)];
+      const at = (y: number) => new THREE.Vector3(p.x, p.y + y * s, p.z);
+
+      planter.push({ p, s });
+
+      if (rnd(i * 17.7) > 0.45) {
+        stem.push({ p: at(0.56), s: [s, s * 1.1, s] });
+        ball.push({ p: at(2.0), s: s * 1.05, r: rnd(i * 21.1) * Math.PI * 2, color: tone });
+        ball.push({ p: at(1.35), s: s * 0.72, r: rnd(i * 23.3) * Math.PI * 2, color: tone });
+      } else {
+        cone.push({ p: at(0.6), s, r: rnd(i * 19.9) * Math.PI * 2, color: tone });
+      }
+    }
+
+    return { planter, stem, ball, cone };
+  }, [topiary]);
+
+  return (
+    <group>
+      <InstancedGroup geometry={PLANTER_GEOMETRY} material={PLANTER_MATERIAL} items={parts.planter} />
+      <InstancedGroup geometry={STEM_GEOMETRY} material={STEM_MATERIAL} items={parts.stem} />
+      <InstancedGroup geometry={BALL_GEOMETRY} material={FOLIAGE_MATERIAL} items={parts.ball} />
+      <InstancedGroup geometry={CONE_GEOMETRY} material={FOLIAGE_MATERIAL} items={parts.cone} />
+    </group>
+  );
+}
+
+/* --- Живая изгородь вдоль зала ------------------------------------------ */
+
+const HEDGE_GEOMETRY = (() => {
+  const g = new THREE.BoxGeometry(1.15, 0.62, 0.72);
+  g.translate(0, 0.31, 0);
+  return g;
+})();
+
+function HedgeBorder() {
+  const { hedge } = useDecorBudget();
 
   const items = useMemo(() => {
     const list: InstanceItem[] = [];
-    for (let i = 0; i < grass; i++) {
-      const t = 0.02 + rnd(i * 2.3) * 0.96;
-      const { point, right, tangent } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-      const dist = 2.9 + rnd(i * 6.7) * 7.5 * (0.6 + offsetScale * 0.4);
+    const perSide = Math.max(Math.floor(hedge / 2), 6);
 
-      const p = point
-        .clone()
-        .addScaledVector(right, side * dist)
-        .addScaledVector(tangent, (rnd(i * 8.9) - 0.5) * 4);
-      p.y = GROUND_Y;
+    [-1, 1].forEach((sign) => {
+      for (let i = 0; i < perSide; i++) {
+        const t = 0.02 + (i / (perSide - 1)) * 0.96;
+        const { tangent } = getRouteFrame(t);
+        list.push({
+          p: floorPoint(t, sign * 8.6),
+          s: [1, 0.85 + rnd(i * 6.1) * 0.35, 1],
+          r: facing(tangent.x, tangent.z),
+          color: FOLIAGE_TONES[Math.floor(rnd(i * 11.3) * FOLIAGE_TONES.length)],
+        });
+      }
+    });
 
-      list.push({
-        p,
-        s: 0.55 + rnd(i * 14.1) * 0.75,
-        r: rnd(i * 19.3) * Math.PI * 2,
-        color: GRASS_TONES[Math.floor(rnd(i * 27.7) * GRASS_TONES.length)],
-      });
-    }
     return list;
-  }, [grass, offsetScale]);
+  }, [hedge]);
 
-  useFrame(({ clock }) => {
-    GRASS_TIME.value = clock.getElapsedTime();
-  });
+  if (!SHOW_HEDGE) return null;
 
   return (
     <InstancedGroup
-      geometry={GRASS_TUFT_GEOMETRY}
-      material={GRASS_MATERIAL}
+      geometry={HEDGE_GEOMETRY}
+      material={FOLIAGE_MATERIAL}
       items={items}
     />
   );
 }
 
-/* --- Лепестки на дорожке (1 draw call) ---------------------------------- */
+/* --- Лепестки на дорожке ------------------------------------------------ */
 
 const PETAL_GEOMETRY = (() => {
   const s = new THREE.Shape();
@@ -1998,10 +2262,10 @@ const PETAL_MATERIAL = new THREE.MeshBasicMaterial({
   color: '#ffffff',
   side: THREE.DoubleSide,
   transparent: true,
-  opacity: 0.85,
+  opacity: 0.92,
 });
 
-const PETAL_TONES = [BLUSH, '#f5ece0', GOLD_SOFT, '#e8dcc9'];
+const PETAL_TONES = ['#ffffff', CREAM, GOLD_SOFT, '#f0eae0'];
 
 function AislePetals() {
   const { petals } = useDecorBudget();
@@ -2009,12 +2273,9 @@ function AislePetals() {
   const items = useMemo(() => {
     const list: InstanceItem[] = [];
     for (let i = 0; i < petals; i++) {
-      const t = 0.05 + rnd(i * 4.1) * 0.9;
-      const { point, right } = getRouteFrame(t);
-      const p = point
-        .clone()
-        .addScaledVector(right, (rnd(i * 7.3) - 0.5) * 4.2);
-      p.y = point.y - GROUND_DROP + 0.015;
+      const t = 0.03 + rnd(i * 4.1) * 0.94;
+      const p = floorPoint(t, (rnd(i * 7.3) - 0.5) * 4.4);
+      p.y += 0.05;
       list.push({
         p,
         s: 0.7 + rnd(i * 11.9) * 0.8,
@@ -2030,585 +2291,279 @@ function AislePetals() {
       geometry={PETAL_GEOMETRY}
       material={PETAL_MATERIAL}
       items={items}
+      renderOrder={1}
     />
   );
 }
 
-/* --- Золотая окантовка дорожки (2 draw call) ---------------------------- */
+/* --- Золотая окантовка дорожки ------------------------------------------ */
 
 function AisleEdging({ width = 2.34 }: { width?: number }) {
-  const geometries = useMemo(() => {
-    const build = (sign: number) => {
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i <= 90; i++) {
-        const t = i / 90;
-        const { point, right } = getRouteFrame(t);
-        const p = point.clone().addScaledVector(right, sign * width);
-        p.y = point.y - GROUND_DROP + 0.02;
-        pts.push(p);
-      }
-      const curve = new THREE.CatmullRomCurve3(pts);
-      return new THREE.TubeGeometry(curve, 110, 0.028, 4, false);
-    };
-    return [build(-1), build(1)];
-  }, [width]);
+  const geometries = useMemo(
+    () =>
+      [-1, 1].map((sign) => {
+        const pts: THREE.Vector3[] = [];
+        for (let i = 0; i <= 90; i++) {
+          const p = floorPoint(i / 90, sign * width);
+          p.y += 0.045;
+          pts.push(p);
+        }
+        return new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(pts),
+          110,
+          0.028,
+          4,
+          false,
+        );
+      }),
+    [width],
+  );
 
   return (
     <group>
       {geometries.map((g, i) => (
-        <mesh key={i} geometry={g}>
-          <meshStandardMaterial color={GOLD_SOFT} metalness={0.75} roughness={0.35} />
-        </mesh>
+        <mesh key={i} geometry={g} material={RAIL_MATERIAL} />
       ))}
     </group>
   );
 }
 
-/* --- Аул: юрты (5 draw call на весь аул) -------------------------------- */
-
-const YURT_BODY_GEO = new THREE.CylinderGeometry(1, 1.03, 0.62, 14, 1, true);
-const YURT_ROOF_GEO = new THREE.ConeGeometry(1.07, 0.7, 14);
-const YURT_BAND_GEO = new THREE.TorusGeometry(1.01, 0.028, 5, 18);
-const YURT_CROWN_GEO = new THREE.TorusGeometry(0.15, 0.035, 5, 12);
-const YURT_DOOR_GEO = new THREE.PlaneGeometry(0.44, 0.46);
-
-const YURT_FELT_MAT = new THREE.MeshLambertMaterial({
-  color: FELT,
-  side: THREE.DoubleSide,
-});
-const YURT_ROOF_MAT = new THREE.MeshLambertMaterial({ color: FELT_SHADE });
-const YURT_TRIM_MAT = new THREE.MeshStandardMaterial({
-  color: GOLD_SOFT,
-  metalness: 0.6,
-  roughness: 0.45,
-});
-const YURT_DOOR_MAT = new THREE.MeshLambertMaterial({
-  color: CLAY,
-  side: THREE.DoubleSide,
-});
-
-function SteppeAul() {
-  const { yurts } = useDecorBudget();
-
-  const parts = useMemo(() => {
-    const body: InstanceItem[] = [];
-    const roof: InstanceItem[] = [];
-    const band: InstanceItem[] = [];
-    const crown: InstanceItem[] = [];
-    const door: InstanceItem[] = [];
-
-    for (let i = 0; i < yurts; i++) {
-      const t = 0.25 + rnd(i * 4.2) * 0.6;
-      const { point, right } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-      const dist = 34 + rnd(i * 8.8) * 28;
-      const base = point.clone().addScaledVector(right, side * dist);
-      base.y = GROUND_Y;
-
-      const s = 2.6 + rnd(i * 3.3) * 1.7;
-      const rot = rnd(i * 6.1) * Math.PI * 2;
-      const at = (y: number) =>
-        new THREE.Vector3(base.x, base.y + y * s, base.z);
-
-      body.push({ p: at(0.31), s, r: rot });
-      roof.push({ p: at(0.97), s, r: rot });
-      band.push({ p: at(0.5), s, r: rot, rx: Math.PI / 2 });
-      crown.push({ p: at(1.33), s, r: rot, rx: Math.PI / 2 });
-      door.push({
-        p: new THREE.Vector3(
-          base.x + Math.sin(rot) * 1.02 * s,
-          base.y + 0.23 * s,
-          base.z + Math.cos(rot) * 1.02 * s,
-        ),
-        s,
-        r: rot,
-      });
-    }
-
-    return { body, roof, band, crown, door };
-  }, [yurts]);
-
-  if (!SHOW_AUL) return null;
-
-  return (
-    <group>
-      <InstancedGroup geometry={YURT_BODY_GEO} material={YURT_FELT_MAT} items={parts.body} />
-      <InstancedGroup geometry={YURT_ROOF_GEO} material={YURT_ROOF_MAT} items={parts.roof} />
-      <InstancedGroup geometry={YURT_BAND_GEO} material={YURT_TRIM_MAT} items={parts.band} />
-      <InstancedGroup geometry={YURT_CROWN_GEO} material={YURT_TRIM_MAT} items={parts.crown} />
-      <InstancedGroup geometry={YURT_DOOR_GEO} material={YURT_DOOR_MAT} items={parts.door} />
-    </group>
-  );
-}
-
-/* --- Кони: плоские силуэты, билборд по Y -------------------------------- */
-
-const HORSE_OUTLINE: [number, number][] = [
-  [0.14, 0.88], [0.34, 0.95], [0.60, 0.88], [0.80, 0.94],
-  [0.97, 1.30], [1.10, 1.38], [1.28, 1.22], [1.30, 1.10],
-  [1.18, 1.06], [1.02, 1.10], [0.92, 0.88], [0.88, 0.70],
-  [0.92, 0.40], [0.90, 0.00], [0.80, 0.00], [0.80, 0.42],
-  [0.66, 0.60], [0.44, 0.58], [0.34, 0.42], [0.30, 0.20],
-  [0.30, 0.00], [0.20, 0.00], [0.20, 0.24], [0.16, 0.46],
-  [0.10, 0.66], [0.02, 0.60], [-0.05, 0.30], [0.02, 0.24],
-  [0.08, 0.52],
-];
-
-const HORSE_GEOMETRY = (() => {
-  const s = new THREE.Shape();
-  HORSE_OUTLINE.forEach(([x, y], i) => (i === 0 ? s.moveTo(x, y) : s.lineTo(x, y)));
-  s.closePath();
-  const g = new THREE.ShapeGeometry(s);
-  g.translate(-0.62, 0, 0);
-  return g;
-})();
-
-const HORSE_MATERIAL = new THREE.MeshBasicMaterial({
-  color: HORSE_TONE,
-  side: THREE.DoubleSide,
-  transparent: true,
-  opacity: 0.88,
-});
-
-function HorseHerd() {
-  const { horses } = useDecorBudget();
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
-
-  const layout = useMemo(() => {
-    const list: { p: THREE.Vector3; s: number }[] = [];
-    for (let i = 0; i < horses; i++) {
-      const t = 0.2 + rnd(i * 5.5) * 0.65;
-      const { point, right } = getRouteFrame(t);
-      const side = rnd(i * 9.9) > 0.5 ? 1 : -1;
-      const dist = 22 + rnd(i * 13.1) * 26;
-      const p = point.clone().addScaledVector(right, side * dist);
-      p.z += (rnd(i * 3.9) - 0.5) * 14;
-      p.y = GROUND_Y;
-      list.push({ p, s: rnd(i * 7.1) > 0.75 ? 1.15 : 1.7 + rnd(i * 2.7) * 0.4 });
-    }
-    return list;
-  }, [horses]);
-
-  useFrame(({ camera }) => {
-    for (let i = 0; i < refs.current.length; i++) {
-      const mesh = refs.current[i];
-      if (!mesh) continue;
-      mesh.rotation.y = Math.atan2(
-        camera.position.x - mesh.position.x,
-        camera.position.z - mesh.position.z,
-      );
-    }
-  });
-
-  if (!SHOW_HORSES) return null;
-
-  return (
-    <group>
-      {layout.map((h, i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            refs.current[i] = el;
-          }}
-          geometry={HORSE_GEOMETRY}
-          material={HORSE_MATERIAL}
-          position={h.p}
-          scale={h.s}
-        />
-      ))}
-    </group>
-  );
-}
-
-/* --- Декор у табличек: вазоны, туи, стелы с орнаментом ------------------ */
+/* --- Декор возле табличек ------------------------------------------------ */
 
 const D_PLINTH_GEO = (() => {
-  const g = new THREE.BoxGeometry(0.8, 0.22, 0.8);
-  g.translate(0, 0.11, 0);
+  const g = new THREE.BoxGeometry(0.82, 0.2, 0.82);
+  g.translate(0, 0.1, 0);
   return g;
 })();
-const D_PEDESTAL_GEO = (() => {
-  const g = new THREE.CylinderGeometry(0.26, 0.34, 1.5, 10);
-  g.translate(0, 0.75, 0);
-  return g;
-})();
-const D_BOWL_GEO = (() => {
-  const g = new THREE.CylinderGeometry(0.5, 0.3, 0.4, 12);
-  g.translate(0, 0.2, 0);
-  return g;
-})();
-const D_FLOWERS_GEO = new THREE.IcosahedronGeometry(0.52, 1);
-const D_POT_GEO = (() => {
-  const g = new THREE.CylinderGeometry(0.34, 0.26, 0.5, 10);
-  g.translate(0, 0.25, 0);
-  return g;
-})();
-const D_CYPRESS_GEO = (() => {
-  const g = new THREE.ConeGeometry(0.4, 2.3, 8);
-  g.translate(0, 1.15, 0);
-  return g;
-})();
-const D_SLAB_GEO = (() => {
-  const g = new THREE.BoxGeometry(0.86, 2.1, 0.13);
-  g.translate(0, 1.05, 0);
-  return g;
-})();
-const D_RING_GEO = new THREE.TorusGeometry(0.3, 0.022, 5, 18);
 
-const D_MARBLE_MAT = new THREE.MeshLambertMaterial({ color: MARBLE });
-const D_GOLD_MAT = new THREE.MeshStandardMaterial({
-  color: GOLD,
-  metalness: 0.75,
-  roughness: 0.33,
-  side: THREE.DoubleSide,
-});
-const D_FLOWER_MAT = new THREE.MeshLambertMaterial({
-  color: '#ffffff',
-  flatShading: true,
-});
-const D_POT_MAT = new THREE.MeshLambertMaterial({ color: CLAY });
-const D_CYPRESS_MAT = new THREE.MeshLambertMaterial({
-  color: SAGE_DEEP,
-  flatShading: true,
-});
+const D_COLUMN_GEO = (() => {
+  const shaft = new THREE.CylinderGeometry(0.24, 0.32, 1.5, 12);
+  shaft.translate(0, 0.75, 0);
+  const cap = new THREE.CylinderGeometry(0.34, 0.26, 0.14, 12);
+  cap.translate(0, 1.57, 0);
+  return mergeGeoms([shaft, cap]);
+})();
 
-const FLOWER_TONES = [BLUSH, '#f6efe4', '#eadfd0', '#f1e3d5'];
+const D_URN_GEO = (() => {
+  const bowl = new THREE.CylinderGeometry(0.52, 0.28, 0.42, 14);
+  bowl.translate(0, 0.21, 0);
+  const lip = new THREE.TorusGeometry(0.52, 0.03, 5, 20);
+  lip.rotateX(Math.PI / 2);
+  lip.translate(0, 0.42, 0);
+  return mergeGeoms([bowl, lip]);
+})();
+
+const D_CANDELABRA_GEO = (() => {
+  const parts: THREE.BufferGeometry[] = [];
+  const foot = new THREE.CylinderGeometry(0.3, 0.36, 0.1, 14);
+  foot.translate(0, 0.05, 0);
+  parts.push(foot);
+
+  const stem = new THREE.CylinderGeometry(0.055, 0.075, 1.6, 10);
+  stem.translate(0, 0.9, 0);
+  parts.push(stem);
+
+  const knot = new THREE.SphereGeometry(0.11, 10, 8);
+  knot.translate(0, 0.95, 0);
+  parts.push(knot);
+
+  const tray = new THREE.TorusGeometry(0.42, 0.03, 5, 20);
+  tray.rotateX(Math.PI / 2);
+  tray.translate(0, 1.68, 0);
+  parts.push(tray);
+
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const arm = new THREE.TorusGeometry(0.21, 0.026, 5, 14, Math.PI);
+    arm.rotateY(-a);
+    arm.translate(Math.cos(a) * 0.21, 1.68, Math.sin(a) * 0.21);
+    parts.push(arm);
+
+    const cup = new THREE.CylinderGeometry(0.075, 0.055, 0.12, 8);
+    cup.translate(Math.cos(a) * 0.42, 1.74, Math.sin(a) * 0.42);
+    parts.push(cup);
+  }
+
+  return mergeGeoms(parts);
+})();
+
+const D_CANDLE_GEO = (() => {
+  const g = new THREE.CylinderGeometry(0.05, 0.055, 0.62, 8);
+  g.translate(0, 0.31, 0);
+  return g;
+})();
+
+const D_FLAME_GEO = new THREE.SphereGeometry(0.075, 8, 6);
+
+const CANDLE_WAX_MATERIAL = new THREE.MeshLambertMaterial({ color: '#fbf7ee' });
+const FLAME_MATERIAL = new THREE.MeshBasicMaterial({ color: BULB });
 
 function WaypointDecor() {
   const { offsetScale } = useResponsive();
 
   const parts = useMemo(() => {
     const plinth: InstanceItem[] = [];
-    const pedestal: InstanceItem[] = [];
-    const bowl: InstanceItem[] = [];
-    const flowers: InstanceItem[] = [];
-    const pot: InstanceItem[] = [];
-    const cypress: InstanceItem[] = [];
-    const slab: InstanceItem[] = [];
-    const ring: InstanceItem[] = [];
-    const ornament: InstanceItem[] = [];
+    const column: InstanceItem[] = [];
+    const urn: InstanceItem[] = [];
+    const bloom: InstanceItem[] = [];
+    const planter: InstanceItem[] = [];
+    const ball: InstanceItem[] = [];
+    const candelabra: InstanceItem[] = [];
+    const candle: InstanceItem[] = [];
+    const flame: InstanceItem[] = [];
+    const glow: InstanceItem[] = [];
 
     let n = 0;
 
     WAYPOINTS.forEach((wp, wi) => {
       if (wp.id === 'finale') return;
 
-      const { point, right, tangent } = getRouteFrame(wp.t);
-      const rotY = Math.atan2(-tangent.x, -tangent.z);
-      const lateral = Math.max((wp.offset ?? 0) * offsetScale + 2.3, 3.5);
+      const { tangent } = getRouteFrame(wp.t);
+      const rotY = facing(-tangent.x, -tangent.z);
+      const lateral = Math.max((wp.offset ?? 0) * offsetScale + 2.1, 3.4);
 
       [-1, 1].forEach((sign) => {
-        const p = point
-          .clone()
-          .addScaledVector(right, sign * lateral)
-          .addScaledVector(tangent, (rnd(n * 6.3) - 0.5) * 1.6);
-        p.y = GROUND_Y;
-
+        const p = floorPoint(wp.t, sign * lateral, (rnd(n * 6.3) - 0.5) * 1.6);
         const type = (wi + (sign > 0 ? 1 : 0)) % 3;
-        const jitter = 0.92 + rnd(n * 4.7) * 0.18;
-        const at = (y: number) => new THREE.Vector3(p.x, p.y + y * jitter, p.z);
+        const s = 0.92 + rnd(n * 4.7) * 0.18;
+        const at = (y: number) => new THREE.Vector3(p.x, p.y + y * s, p.z);
 
-        plinth.push({ p, s: jitter, r: rotY });
+        plinth.push({ p, s, r: rotY });
 
         if (type === 0) {
-          pedestal.push({ p: at(0.22), s: jitter, r: rotY });
-          bowl.push({ p: at(1.7), s: jitter, r: rotY });
-          flowers.push({
-            p: at(2.28),
-            s: jitter * (0.9 + rnd(n * 9.1) * 0.25),
+          column.push({ p: at(0.2), s, r: rotY });
+          urn.push({ p: at(1.72), s, r: rotY });
+          bloom.push({
+            p: at(2.36),
+            s: s * (1.1 + rnd(n * 9.1) * 0.3),
             r: rnd(n * 12.7) * Math.PI * 2,
-            color: FLOWER_TONES[Math.floor(rnd(n * 16.3) * FLOWER_TONES.length)],
+            color: BLOOM_TONES[Math.floor(rnd(n * 16.3) * BLOOM_TONES.length)],
           });
-          ring.push({ p: at(1.68), s: jitter, r: rotY, rx: Math.PI / 2 });
         } else if (type === 1) {
-          pot.push({ p: at(0.22), s: jitter, r: rotY });
-          cypress.push({ p: at(0.66), s: jitter, r: rnd(n * 8.3) * Math.PI * 2 });
-          ring.push({ p: at(0.68), s: jitter * 1.05, r: rotY, rx: Math.PI / 2 });
+          planter.push({ p: at(0.2), s: s * 1.15, r: rotY });
+          ball.push({
+            p: at(1.5),
+            s: s * 1.25,
+            r: rnd(n * 8.3) * Math.PI * 2,
+            color: FOLIAGE_TONES[Math.floor(rnd(n * 14.9) * FOLIAGE_TONES.length)],
+          });
         } else {
-          slab.push({ p: at(0.22), s: jitter, r: rotY });
-          ornament.push({ p: at(1.5), s: jitter * 0.62, r: rotY });
+          candelabra.push({ p: at(0.2), s, r: rotY });
+          glow.push({
+            p: new THREE.Vector3(p.x, p.y + 0.04, p.z),
+            s: 4.5,
+          });
+          for (let k = 0; k < 3; k++) {
+            const a = (k / 3) * Math.PI * 2;
+            const cx = p.x + Math.cos(a) * 0.42 * s;
+            const cz = p.z + Math.sin(a) * 0.42 * s;
+            const cy = p.y + 1.99 * s;
+            candle.push({ p: new THREE.Vector3(cx, cy, cz), s });
+            flame.push({ p: new THREE.Vector3(cx, cy + 0.68 * s, cz), s: s * 1.1 });
+          }
         }
 
         n++;
       });
     });
 
-    return { plinth, pedestal, bowl, flowers, pot, cypress, slab, ring, ornament };
+    return {
+      plinth, column, urn, bloom, planter, ball,
+      candelabra, candle, flame, glow,
+    };
   }, [offsetScale]);
 
   return (
     <group>
-      <InstancedGroup geometry={D_PLINTH_GEO} material={D_MARBLE_MAT} items={parts.plinth} />
-      <InstancedGroup geometry={D_PEDESTAL_GEO} material={D_MARBLE_MAT} items={parts.pedestal} />
-      <InstancedGroup geometry={D_BOWL_GEO} material={D_MARBLE_MAT} items={parts.bowl} />
-      <InstancedGroup geometry={D_FLOWERS_GEO} material={D_FLOWER_MAT} items={parts.flowers} />
-      <InstancedGroup geometry={D_POT_GEO} material={D_POT_MAT} items={parts.pot} />
-      <InstancedGroup geometry={D_CYPRESS_GEO} material={D_CYPRESS_MAT} items={parts.cypress} />
-      <InstancedGroup geometry={D_SLAB_GEO} material={D_MARBLE_MAT} items={parts.slab} />
-      <InstancedGroup geometry={D_RING_GEO} material={D_GOLD_MAT} items={parts.ring} />
-      <InstancedGroup geometry={ORNAMENT_GEOMETRY} material={D_GOLD_MAT} items={parts.ornament} />
+      <InstancedGroup geometry={D_PLINTH_GEO} material={PLANTER_MATERIAL} items={parts.plinth} />
+      <InstancedGroup geometry={D_COLUMN_GEO} material={PLANTER_MATERIAL} items={parts.column} />
+      <InstancedGroup geometry={D_URN_GEO} material={PLANTER_MATERIAL} items={parts.urn} />
+      <InstancedGroup geometry={BLOOM_GEOMETRY} material={BLOOM_MATERIAL} items={parts.bloom} />
+      <InstancedGroup geometry={PLANTER_GEOMETRY} material={PLANTER_MATERIAL} items={parts.planter} />
+      <InstancedGroup geometry={BALL_GEOMETRY} material={FOLIAGE_MATERIAL} items={parts.ball} />
+      <InstancedGroup geometry={D_CANDELABRA_GEO} material={GOLD_MATERIAL} items={parts.candelabra} />
+      <InstancedGroup geometry={D_CANDLE_GEO} material={CANDLE_WAX_MATERIAL} items={parts.candle} />
+      <InstancedGroup geometry={D_FLAME_GEO} material={FLAME_MATERIAL} items={parts.flame} />
+      <InstancedGroup
+        geometry={FLAT_PLANE_GEO}
+        material={getGlowMaterial()}
+        items={parts.glow}
+        renderOrder={2}
+      />
     </group>
   );
 }
 
-/* --- Птицы с учётом мобилы ---------------------------------------------- */
+/* --- Флористика внутри waypoint'ов -------------------------------------- */
+/* Материалы инлайновые: applyOpacity мутирует их, общие ломать нельзя.     */
 
-function Birds() {
-  const { isMobile } = useResponsive();
-  return (
-    <group>
-      <BirdFlock count={4} height={16} z={2} speed={3.2} seed={0} />
-      <BirdFlock count={4} height={14} z={-32} speed={2.6} seed={1} />
-      {!isMobile && <BirdFlock count={4} height={17} z={-64} speed={3.6} seed={2} />}
-    </group>
-  );
-}
-
-
-/* ---------------------------------------------------------------------- */
-/* Туман и облака                                                          */
-/* ---------------------------------------------------------------------- */
-
-/** Насколько долго (в долях скролла) сцена «проявляется» из белизны. */
-const REVEAL_END = 0.11;
-
-/** Раскрытый туман — то, к чему приходим после проявления. */
-const FOG_NEAR = 55;
-const FOG_FAR = 215;
-
-/** Закрытый туман — молоко на самом старте. */
-const FOG_NEAR_CLOSED = 0.4;
-const FOG_FAR_CLOSED = 11;
-
-/* --- Текстура облачного клубка ------------------------------------------ */
-
-let cloudTextureCache: THREE.Texture | null = null;
-
-function getCloudTexture() {
-  if (cloudTextureCache) return cloudTextureCache;
-
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    const puff = (x: number, y: number, r: number, a: number) => {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${a})`);
-      g.addColorStop(0.5, `rgba(255,255,255,${a * 0.55})`);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    };
-
-    puff(128, 148, 86, 0.82);
-    puff(76, 158, 60, 0.68);
-    puff(182, 154, 64, 0.7);
-    puff(110, 114, 54, 0.58);
-    puff(160, 122, 46, 0.52);
-    puff(44, 174, 38, 0.4);
-    puff(214, 172, 36, 0.38);
-    puff(128, 186, 70, 0.34);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  cloudTextureCache = tex;
-  return tex;
-}
-
-/* --- Материалы ---------------------------------------------------------- */
-
-const CLOUD_TIME = { value: 0 };
-const CLOUD_PLANE_GEO = new THREE.PlaneGeometry(1, 1);
-
-let cloudMaterialCache: THREE.MeshBasicMaterial | null = null;
-
-/**
- * Биллборд считается в вершинном шейдере: инстансы не разворачиваются
- * на CPU, поэтому сотня облаков стоит ровно один draw call и ноль работы
- * на кадр. Масштаб берётся напрямую из диагонали instanceMatrix,
- * поэтому облакам нельзя задавать поворот — только scale и позицию.
- */
-function getCloudMaterial() {
-  if (cloudMaterialCache) return cloudMaterialCache;
-
-  const m = new THREE.MeshBasicMaterial({
-    map: getCloudTexture(),
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.62,
-  });
-
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = CLOUD_TIME;
-    shader.vertexShader =
-      'uniform float uTime;\n' +
-      shader.vertexShader.replace(
-        '#include <project_vertex>',
-        `
-        vec4 cloudCenter = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        float drift = uTime * 0.16 + cloudCenter.z * 0.07 + cloudCenter.x * 0.05;
-        cloudCenter.x += sin(drift) * 1.7;
-        cloudCenter.y += sin(drift * 0.63 + 1.3) * 0.55;
-        vec4 mvCenter = modelViewMatrix * cloudCenter;
-        float sx = instanceMatrix[0].x;
-        float sy = instanceMatrix[1].y;
-        vec4 mvPosition = mvCenter + vec4(transformed.x * sx, transformed.y * sy, 0.0, 0.0);
-        gl_Position = projectionMatrix * mvPosition;
-        `,
-      );
+const CLUSTER_GEOMETRY = (() => {
+  const bloom = (x: number, y: number, z: number, r: number) => {
+    const g = new THREE.IcosahedronGeometry(r, 0);
+    g.translate(x, y, z);
+    return g;
   };
+  return mergeGeoms([
+    bloom(0, 0, 0, 0.17),
+    bloom(0.19, 0.09, 0.03, 0.12),
+    bloom(-0.16, 0.11, -0.02, 0.11),
+    bloom(0.05, -0.15, 0.02, 0.1),
+  ]);
+})();
 
-  cloudMaterialCache = m;
-  return m;
-}
+const LEAF_GEOMETRY = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.quadraticCurveTo(0.13, 0.1, 0, 0.42);
+  s.quadraticCurveTo(-0.13, 0.1, 0, 0);
+  return new THREE.ShapeGeometry(s, 6);
+})();
 
-let mistMaterialCache: THREE.MeshBasicMaterial | null = null;
-
-function getMistMaterial() {
-  if (mistMaterialCache) return mistMaterialCache;
-  mistMaterialCache = new THREE.MeshBasicMaterial({
-    map: getCloudTexture(),
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.34,
-  });
-  return mistMaterialCache;
-}
-
-/* --- Туман, управляемый скроллом ---------------------------------------- */
-
-function ScrollFog() {
-  const scrollRef = useScrollRef();
-  const scene = useThree((state) => state.scene);
-
-  useFrame(() => {
-    const fog = scene.fog as THREE.Fog | null;
-    if (!fog || !(fog as THREE.Fog).isFog) return;
-
-    const p = THREE.MathUtils.clamp(
-      scrollRef.current.smooth / REVEAL_END,
-      0,
-      1,
-    );
-    const eased = p * p * (3 - 2 * p);
-
-    fog.near = THREE.MathUtils.lerp(FOG_NEAR_CLOSED, FOG_NEAR, eased);
-    fog.far = THREE.MathUtils.lerp(FOG_FAR_CLOSED, FOG_FAR, eased);
-  });
-
-  return null;
-}
-
-/* --- Облака ------------------------------------------------------------- */
-
-function CloudLayer() {
-  const { clouds } = useDecorBudget();
-
-  const items = useMemo(() => {
-    if (typeof document === 'undefined') return [];
-
-    const list: InstanceItem[] = [];
-    const entry = Math.round(clouds * 0.45);
-
-    // Плотная пробка на входе — камера сквозь неё проезжает.
-    for (let i = 0; i < entry; i++) {
-      const t = 0.012 + rnd(i * 4.7) * 0.15;
-      const { point, right } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-
-      const p = point
-        .clone()
-        .addScaledVector(right, side * (0.5 + rnd(i * 8.3) * 8));
-      p.y += (rnd(i * 11.1) - 0.5) * 5.5;
-
-      const w = 6 + rnd(i * 13.7) * 7;
-      list.push({
-        p,
-        s: [rnd(i * 17.3) > 0.5 ? w : -w, w * (0.5 + rnd(i * 19.9) * 0.2), 1],
-      });
-    }
-
-    // Разреженная гряда по сторонам и вдали.
-    for (let i = entry; i < clouds; i++) {
-      const t = 0.12 + rnd(i * 3.1) * 0.9;
-      const { point, right } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-
-      const p = point
-        .clone()
-        .addScaledVector(right, side * (20 + rnd(i * 6.9) * 45));
-      p.y = GROUND_Y + 7 + rnd(i * 9.7) * 15;
-
-      const w = 15 + rnd(i * 12.1) * 16;
-      list.push({
-        p,
-        s: [rnd(i * 21.7) > 0.5 ? w : -w, w * (0.4 + rnd(i * 23.3) * 0.18), 1],
-      });
-    }
-
-    return list;
-  }, [clouds]);
-
-  useFrame(({ clock }) => {
-    CLOUD_TIME.value = clock.getElapsedTime();
-  });
-
-  if (items.length === 0) return null;
-
+function FlowerCluster({
+  position,
+  scale = 1,
+  rotation = 0,
+  tone = '#ffffff',
+  leaf = GREENERY_SOFT,
+}: {
+  position: [number, number, number];
+  scale?: number;
+  rotation?: number;
+  tone?: string;
+  leaf?: string;
+}) {
   return (
-    <InstancedGroup
-      geometry={CLOUD_PLANE_GEO}
-      material={getCloudMaterial()}
-      items={items}
-      renderOrder={6}
-    />
+    <group position={position} scale={scale} rotation={[0, 0, rotation]}>
+      <mesh geometry={LEAF_GEOMETRY} position={[-0.2, -0.05, -0.02]} rotation={[0, 0, 1.1]}>
+        <meshLambertMaterial color={leaf} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={LEAF_GEOMETRY} position={[0.2, -0.05, -0.02]} rotation={[0, 0, -1.1]}>
+        <meshLambertMaterial color={leaf} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={CLUSTER_GEOMETRY}>
+        <meshLambertMaterial color={tone} flatShading />
+      </mesh>
+    </group>
   );
 }
 
-/* --- Низовая дымка над землёй ------------------------------------------- */
-
-function GroundMist() {
-  const { mist } = useDecorBudget();
-
-  const items = useMemo(() => {
-    if (typeof document === 'undefined') return [];
-
-    const list: InstanceItem[] = [];
-    for (let i = 0; i < mist; i++) {
-      const t = rnd(i * 5.3) * 0.98;
-      const { point, right, tangent } = getRouteFrame(t);
-      const side = i % 2 === 0 ? -1 : 1;
-
-      const p = point
-        .clone()
-        .addScaledVector(right, side * (5 + rnd(i * 7.9) * 22))
-        .addScaledVector(tangent, (rnd(i * 10.3) - 0.5) * 10);
-      p.y = GROUND_Y + 0.25 + rnd(i * 14.9) * 0.5;
-
-      list.push({
-        p,
-        s: 9 + rnd(i * 18.1) * 11,
-        r: rnd(i * 22.7) * Math.PI * 2,
-        rx: -Math.PI / 2,
-      });
-    }
-    return list;
-  }, [mist]);
-
-  if (items.length === 0) return null;
-
+function PlaqueSprig({
+  position,
+  scale = 1,
+}: {
+  position: [number, number, number];
+  scale?: number;
+}) {
   return (
-    <InstancedGroup
-      geometry={CLOUD_PLANE_GEO}
-      material={getMistMaterial()}
-      items={items}
-      renderOrder={4}
-    />
+    <group position={position} scale={scale}>
+      <mesh>
+        <planeGeometry args={[1.5, 0.012]} />
+        <meshStandardMaterial color={GOLD_SOFT} metalness={0.7} roughness={0.4} />
+      </mesh>
+      <FlowerCluster position={[0, 0.02, 0.02]} scale={0.62} />
+      <FlowerCluster position={[-0.42, -0.02, 0.01]} scale={0.4} tone={CREAM} />
+      <FlowerCluster position={[0.42, -0.02, 0.01]} scale={0.4} tone={CREAM} />
+    </group>
   );
 }
 
@@ -2621,19 +2576,17 @@ function SceneContents() {
     <ResponsiveProvider>
       <AdaptiveCamera />
       <ScrollDriver />
-      <ScrollFog />
 
       <Suspense fallback={null}>
         <SkyScene />
       </Suspense>
 
-      {/* окружение */}
-      <SteppeGround />
-      <DistantHills />
-      <SteppeAul />
-      <HorseHerd />
-      <SteppeTrees />
-      <SteppeGrass />
+      {/* зал */}
+      <BanquetFloor />
+      <HallDrapery />
+      <BanquetTables />
+      <TopiaryGarden />
+      <HedgeBorder />
 
       {/* дорожка */}
       <AislePath />
@@ -2643,9 +2596,10 @@ function SceneContents() {
       <AisleCandles />
       <WaypointDecor />
 
-      <Birds />
-      <GroundMist />
-      <CloudLayer />
+      {/* свет */}
+      <StringLights />
+      <Chandeliers />
+
       <DebugRoute />
 
       <Suspense fallback={null}>
@@ -2701,6 +2655,12 @@ export default function WeddingRouteScene() {
     };
   }, []);
 
+    const [lowPower] = useState(
+      () =>
+        typeof window !== 'undefined' &&
+        (window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4),
+    );
+
   return (
     <section
       ref={sectionRef}
@@ -2713,38 +2673,35 @@ export default function WeddingRouteScene() {
       >
         <Canvas
           camera={{ fov: 55, near: 0.1, far: 200000 }}
-          dpr={[1, 1.6]}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          dpr={lowPower ? [1, 1.25] : [1, 1.6]}
+          gl={{
+            antialias: !lowPower,
+            powerPreference: 'high-performance',
+            stencil: false,
+          }}
           performance={{ min: 0.5 }}
         >
           <color attach="background" args={['#ffffff']} />
-          <fog attach="fog" args={['#ffffff', 0.4, 11]} />
+          <fog attach="fog" args={['#ffffff', 70, 240]} />
 
-          <ambientLight intensity={0.85} />
-          <hemisphereLight args={['#fff8ec', '#d9cfbc', 0.7]} />
-          <directionalLight position={[8, 14, 8]} intensity={1.05} color="#fff4e2" />
-          <directionalLight position={[-7, 6, -9]} intensity={0.35} color="#eef1f6" />
+          <ambientLight intensity={0.72} />
+          <hemisphereLight args={['#ffffff', '#c9ccd0', 0.65]} />
+          <directionalLight position={[8, 14, 8]} intensity={1.15} color="#fff6e8" />
+          <directionalLight position={[-7, 6, -9]} intensity={0.45} color="#eef2f6" />
 
           <ScrollContext.Provider value={scrollState}>
             <SceneContents />
           </ScrollContext.Provider>
         </Canvas>
 
-                <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 46%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.97) 40%, #ffffff 70%)',
-            opacity: Math.max(0, 1 - progressPercent / 0.075),
-          }}
-        />
-
         <div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 bg-white"
           style={{
-            background:
-              'radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.75) 78%, rgba(255,255,255,0.95) 100%)',
-            opacity: Math.max(0, 1 - progressPercent / 0.24),
+            opacity: (() => {
+              const p = Math.min(progressPercent / 0.07, 1);
+              return 1 - p * p * (3 - 2 * p);
+            })(),
+            transition: 'opacity 140ms linear',
           }}
         />
 
