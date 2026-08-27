@@ -14,7 +14,7 @@ export default function Footer() {
 
         <Ornament className="my-10 text-[#d5cec2]" />
 
-        <h2 className="font-serif text-5xl leading-tight sm:text-7xl">
+        <h2 className="font-kz-1 text-5xl leading-tight sm:text-7xl grid">
           Рауанбек
           <span className="mx-3 inline-block text-3xl font-light italic text-[#bdb5a8] sm:text-4xl">
             &

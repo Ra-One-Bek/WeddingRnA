@@ -56,7 +56,7 @@ export default function Countdown() {
   return (
     <section
       id="countdown"
-      className="relative overflow-hidden bg-[#2d2e30] px-5 py-24 text-[#f3eee5] sm:px-6 sm:py-32"
+      className="relative overflow-hidden bg-[#2d2e30] px-5 py-24 font-cormorant text-[#f3eee5] sm:px-6 sm:py-32"
     >
       {/* Фоновое свечение */}
       <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.025] blur-3xl" />
@@ -84,8 +84,8 @@ export default function Countdown() {
           </div>
         ) : (
           <>
-            <h2 className="font-serif text-4xl sm:text-5xl">
-              Санаулы уақыт қалды
+            <h2 className="font-cormorant text-4xl sm:text-5xl">
+              қалған уақыт
             </h2>
 
             <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 border-l border-t border-white/10 md:grid-cols-4">

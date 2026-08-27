@@ -44,39 +44,27 @@ export default function Invitation() {
           <CornerMark className="bottom-0 right-0 rotate-180" />
           <CornerMark className="bottom-0 left-0 -rotate-90" />
 
-          <p className="font-kz-1 text-2xl tracking-[0.42em] text-[#bdb5a8] sm:text-base">
+          <p className="font-cormorant text-2xl tracking-[0.42em] text-[#bdb5a8] sm:text-base">
             Құрметті <br/>қонақтар
           </p>
 
           <Ornament className="my-9 text-[#d5cec2]" />
 
-          <h2 className="font-kz-3 text-3xl leading-[1.25] tracking-[0.06em] sm:text-5xl sm:leading-[1.2]">
-            Сіздерді ақ некеміздің
+          <h2 className="font-cormorant text-3xl leading-[1.25] tracking-[0.06em] sm:text-5xl sm:leading-[1.2]">
+            Сіздерді ұлымызбен келініміздің
             <span className="mt-2 block text-[#d5cec2]">
-              куәсі болуға шақырамыз
+            үйлену тойына арналған салтанатты дастарханымыздың қадірлі қонағы болуға шакырамыз!
             </span>
           </h2>
 
           <div className="my-10">
             <Divider />
           </div>
-
-          <div className="font-cormorant space-y-6 text-base leading-8 tracking-[0.04em] text-[#d9d4cb] sm:text-lg sm:leading-9">
-            <p>
-              Өміріміздің ең маңызды әрі бақытты күнін сіздермен бірге
-              өткізгіміз келеді.
-            </p>
-
-            <p>
-              Жаңа отбасымыздың құрылуына арналған салтанатты кешіміздің
-              қадірлі қонағы болыңыздар!
-            </p>
-          </div>
         </div>
 
         {/* Той иелері */}
         <div className="mt-16 text-center">
-          <p className="font-cormorant text-xs tracking-[0.38em] text-[#a9a297] sm:text-sm">
+          <p className="font-cormorant text-lg tracking-[0.38em] text-[#a9a297] sm:text-sm">
             Той иелері
           </p>
 

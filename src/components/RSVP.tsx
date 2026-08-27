@@ -81,14 +81,11 @@ export default function RSVP() {
 
       <div className="relative z-10 mx-auto max-w-2xl">
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.4em] text-[#bdb5a8]">
-            Қатысуыңызды растаңыз
-          </p>
 
           <Ornament className="my-9 text-[#d5cec2]" />
 
-          <h2 className="font-serif text-4xl sm:text-5xl">
-            Тойға келесіз бе?
+          <h2 className="text-xs uppercase tracking-[0.4em] text-[#bdb5a8]">
+            Қатысуыңызды растаңыз
           </h2>
 
           <p className="mx-auto mt-6 max-w-lg font-light leading-7 text-[#bdb7ad]">
@@ -240,11 +237,6 @@ export default function RSVP() {
             </form>
           )}
         </div>
-
-        <p className="mt-6 text-center text-xs leading-6 text-[#817c75]">
-          Бір отбасы атынан жауап берсеңіз, барлық қонақтың аты-жөнін
-          бірге жазыңыз.
-        </p>
       </div>
     </section>
   );

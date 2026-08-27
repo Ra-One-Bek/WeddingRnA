@@ -20,8 +20,8 @@ export default function EventDetails() {
 
         <Ornament className="my-9 text-[#d5cec2]" />
 
-        <h2 className="font-serif text-4xl sm:text-5xl">
-          Кездесу орны мен уақыты
+        <h2 className="font-cormorant text-4xl sm:text-5xl">
+          Кездесу орыны мен уақыты
         </h2>
 
         <div className="mx-auto mt-14 grid max-w-3xl gap-px overflow-hidden border border-white/10 bg-white/10 md:grid-cols-3">
@@ -32,13 +32,13 @@ export default function EventDetails() {
               Мекенжайы
             </p>
             
-            <p className="mt-7 text-2xl leading-7 ">
+            <p className="font-cormorant mt-7 text-2xl leading-7 ">
               «Алтын ғасыр»
               <br />
               тойханасы
             </p>
 
-            <p className="mt-3 font-serif text-[#d5cec2]">
+            <p className="font-cormorant mt-3 font-serif text-[#d5cec2]">
               Ақтау қаласы,<br/> ​Микрорайон Шыгыс 2, 214
             </p>
 

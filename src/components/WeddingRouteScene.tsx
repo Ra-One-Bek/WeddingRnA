@@ -17,9 +17,7 @@ import * as THREE from 'three';
 /* ---------------------------------------------------------------------- */
 
 const ROUTE_LENGTH_VH = 660;
-
-const SKY_SCENE_PATH = '/models/sky_scene.glb';
-const BRIDE_MODEL_PATH = '/models/wedding_cake_-_traditional_2.glb';
+const BRIDE_MODEL_PATH = '/models/WeddingRing.glb';
 
 /**
  * FONT_SCRIPT — рукописный, только для имён и цифр (базовая кириллица).
@@ -736,40 +734,54 @@ function ColumnGate({ t = GATE_T }: { t?: number }) {
 
 function AislePath({ width = 2.3 }: { width?: number }) {
   const geometry = useMemo(() => {
-    const segments = 160;
-    const positions: number[] = [];
+    const segments = 240;
+
+    const pos: number[] = [];
     const uvs: number[] = [];
-    const indices: number[] = [];
+    const idx: number[] = [];
 
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
-      const { point, right } = getRouteFrame(t);
-      const y = point.y - GROUND_DROP;
-      const a = point.clone().addScaledVector(right, -width);
-      const b = point.clone().addScaledVector(right, width);
-      positions.push(a.x, y, a.z, b.x, y, b.z);
-      uvs.push(0, t, 1, t);
+      const { right } = getRouteFrame(t);
+      const c = floorPoint(t, 0);
+
+      const yTop = c.y + AISLE_RISE;
+      const yBot = c.y + 0.004;
+
+      const l = c.clone().addScaledVector(right, -width);
+      const r = c.clone().addScaledVector(right, width);
+
+      // 0 левый низ, 1 левый верх, 2 правый верх, 3 правый низ
+      pos.push(l.x, yBot, l.z);
+      pos.push(l.x, yTop, l.z);
+      pos.push(r.x, yTop, r.z);
+      pos.push(r.x, yBot, r.z);
+
+      uvs.push(0, t, 0.03, t, 0.97, t, 1, t);
+
       if (i < segments) {
-        const o = i * 2;
-        indices.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
+        const o = i * 4;
+        const n = o + 4;
+        idx.push(o, n, o + 1, o + 1, n, n + 1);                 // левый борт
+        idx.push(o + 1, n + 1, o + 2, o + 2, n + 1, n + 2);     // верх
+        idx.push(o + 2, n + 2, o + 3, o + 3, n + 2, n + 3);     // правый борт
       }
     }
 
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    g.setIndex(indices);
+    g.setIndex(idx);
     g.computeVertexNormals();
     return g;
   }, [width]);
 
   return (
-    <mesh geometry={geometry}>
+    <mesh geometry={geometry} renderOrder={0}>
       <meshStandardMaterial
         color="#ffffff"
-        transparent
-        opacity={1}
-        roughness={1}
+        roughness={0.95}
+        metalness={0}
         side={THREE.DoubleSide}
       />
     </mesh>
@@ -797,11 +809,8 @@ function AisleCandles({ count = 12 }: { count?: number }) {
     () =>
       Array.from({ length: count }, (_, i) => {
         const t = 0.24 + (i / Math.max(count - 1, 1)) * 0.68;
-        const { point, right } = getRouteFrame(t);
-        const side = i % 2 === 0 ? -1 : 1;
-        const p = point.clone().addScaledVector(right, side * 4.4 * offsetScale);
-        p.y -= GROUND_DROP;
-        return p;
+        const lateral = Math.max(4.4 * offsetScale, 2.9);
+        return floorPoint(t, (i % 2 === 0 ? -1 : 1) * lateral);
       }),
     [count, offsetScale],
   );
@@ -1262,31 +1271,6 @@ function FinalePavilion() {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Небо                                                                    */
-/* ---------------------------------------------------------------------- */
-
-function SkyScene() {
-  const { scene } = useGLTF(SKY_SCENE_PATH);
-
-  useEffect(() => {
-    scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        const materials = Array.isArray(child.material)
-          ? child.material
-          : [child.material];
-        materials.forEach((material) => {
-          material.side = THREE.DoubleSide;
-          material.needsUpdate = true;
-        });
-      }
-    });
-  }, [scene]);
-
-  return <primitive object={scene} position={[0, 0, 0]} scale={1} />;
-}
-useGLTF.preload(SKY_SCENE_PATH);
-
-/* ---------------------------------------------------------------------- */
 /* Контент маршрута                                                        */
 /* ---------------------------------------------------------------------- */
 
@@ -1305,7 +1289,7 @@ function RouteContent() {
       },
       {
         key: 'w2',
-        text: 'Сіздерді біздің шаңырақ көтеру\nтойымызға шақырамыз',
+        text: 'Сіздерді ұлымыздың\n үйлену тойына шақырамыз',
         size: isMobile ? 0.26 : 0.27,
         font: FONT_BODY,
         color: MUTED,
@@ -1470,7 +1454,9 @@ const GREENERY = '#414b46';
 const GREENERY_SOFT = '#55605a';
 const BULB = '#ffeec6';
 
-const FLOOR_DROP = GROUND_DROP + 0.02;
+/** Высота ковровой дорожки над полом. */
+const AISLE_RISE = 0.16;
+const FLOOR_DROP = GROUND_DROP + AISLE_RISE;
 const ROUTE_LENGTH = ROUTE_CURVE.getLength();
 
 /** Детерминированный «рандом» — сцена одинакова на всех устройствах. */
@@ -1654,21 +1640,24 @@ function makeFloorTexture() {
 }
 
 function BanquetFloor() {
+  const gl = useThree((state) => state.gl);
+
   const texture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const tex = new THREE.CanvasTexture(makeFloorTexture());
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1, 30);
+    tex.repeat.set(1, 14);
+    tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
-  }, []);
+  }, [gl]);
 
   const geometry = useMemo(() => {
     const halfWidth = 36;
     const from = -0.35;
     const to = 1.3;
-    const segments = 96;
+    const segments = 220;
 
     const positions: number[] = [];
     const uvs: number[] = [];
@@ -2085,10 +2074,10 @@ function BanquetTables() {
     const chair: InstanceItem[] = [];
 
     for (let i = 0; i < tables; i++) {
-      const t = 0.06 + rnd(i * 4.2) * 0.86;
+      const t = 0.05 + ((i + 0.5) / tables) * 0.9;
       const side = i % 2 === 0 ? -1 : 1;
-      const dist = 16 + rnd(i * 8.8) * 10;
-      const base = floorPoint(t, side * dist, (rnd(i * 5.1) - 0.5) * 8);
+      const dist = 18 + (i % 3) * 4.5;               // три полосы: 18 / 22.5 / 27
+      const base = floorPoint(t, side * dist, (rnd(i * 5.1) - 0.5) * 2.5);
       const s = 1.05 + rnd(i * 3.3) * 0.12;
       const at = (y: number) => new THREE.Vector3(base.x, base.y + y * s, base.z);
 
@@ -2171,10 +2160,10 @@ function TopiaryGarden() {
     const cone: InstanceItem[] = [];
 
     for (let i = 0; i < topiary; i++) {
-      const t = 0.02 + rnd(i * 3.7) * 0.94;
+      const t = 0.03 + (i / topiary) * 0.94;
       const side = i % 2 === 0 ? -1 : 1;
-      const dist = 11 + rnd(i * 9.1) * 5;
-      const p = floorPoint(t, side * dist, (rnd(i * 5.9) - 0.5) * 5);
+      const dist = 10.9 + (i % 2) * 1.7;             // две полосы: 10.9 / 12.6
+      const p = floorPoint(t, side * dist, (rnd(i * 5.9) - 0.5) * 2);
       const s = 0.95 + rnd(i * 12.3) * 0.5;
       const tone = FOLIAGE_TONES[Math.floor(rnd(i * 31.5) * FOLIAGE_TONES.length)];
       const at = (y: number) => new THREE.Vector3(p.x, p.y + y * s, p.z);
@@ -2274,8 +2263,8 @@ function AislePetals() {
     const list: InstanceItem[] = [];
     for (let i = 0; i < petals; i++) {
       const t = 0.03 + rnd(i * 4.1) * 0.94;
-      const p = floorPoint(t, (rnd(i * 7.3) - 0.5) * 4.4);
-      p.y += 0.05;
+      const p = floorPoint(t, (rnd(i * 7.3) - 0.5) * 4.0);
+      p.y += AISLE_RISE + 0.012;
       list.push({
         p,
         s: 0.7 + rnd(i * 11.9) * 0.8,
@@ -2305,7 +2294,7 @@ function AisleEdging({ width = 2.34 }: { width?: number }) {
         const pts: THREE.Vector3[] = [];
         for (let i = 0; i <= 90; i++) {
           const p = floorPoint(i / 90, sign * width);
-          p.y += 0.045;
+          p.y += AISLE_RISE + 0.03;
           pts.push(p);
         }
         return new THREE.TubeGeometry(
@@ -2420,7 +2409,7 @@ function WaypointDecor() {
 
       const { tangent } = getRouteFrame(wp.t);
       const rotY = facing(-tangent.x, -tangent.z);
-      const lateral = Math.max((wp.offset ?? 0) * offsetScale + 2.1, 3.4);
+      const lateral = Math.max((wp.offset ?? 0) * offsetScale + 2.1, 3.9);
 
       [-1, 1].forEach((sign) => {
         const p = floorPoint(wp.t, sign * lateral, (rnd(n * 6.3) - 0.5) * 1.6);
@@ -2576,10 +2565,6 @@ function SceneContents() {
     <ResponsiveProvider>
       <AdaptiveCamera />
       <ScrollDriver />
-
-      <Suspense fallback={null}>
-        <SkyScene />
-      </Suspense>
 
       {/* зал */}
       <BanquetFloor />
