@@ -40,6 +40,10 @@ export default function Footer() {
         >
           Беттің басына оралу ↑
         </a>
+
+        <p className="mt-20 font-light text-sm text-[#aaa49a]">
+          По заказу сайта: 87789633405
+        </p>
       </div>
     </footer>
   );

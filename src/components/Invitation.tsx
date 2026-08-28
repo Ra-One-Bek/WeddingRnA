@@ -71,7 +71,7 @@ export default function Invitation() {
           <span className="mx-auto mt-5 block h-px w-10 bg-[#c8b183]/40" />
 
           <p className="font-cormorant mt-6 text-2xl leading-relaxed text-[#f3eee5] sm:text-4xl">
-            <span className="block">(Аби)-Базархан</span>
+            <span className="block">(Әби)-Базархан</span>
             <span className="block">Сәбит-Алтынгүл</span>
           </p>
         </div>
