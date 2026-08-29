@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import Ornament from "./Ornament";
+import { supabase } from "../lib/supabase";
 
 type Attendance = "attending" | "not_attending";
 
@@ -31,10 +32,14 @@ export default function RSVP() {
     attendance: "",
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [error, setError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     const guestName = formData.guestName.trim();
@@ -49,14 +54,31 @@ export default function RSVP() {
       return;
     }
 
-    setError("");
-    setIsSubmitted(true);
+    try {
+      setIsSubmitting(true);
+      setError("");
 
-    // Келесі қадамда осы жерден серверге сұраныс жібереміз.
-    console.log({
-      guestName,
-      attendance: formData.attendance,
-    });
+      const { error: submitError } = await supabase
+        .from("rsvps")
+        .insert({
+          guest_name: guestName,
+          attendance: formData.attendance,
+        });
+
+      if (submitError) {
+        throw submitError;
+      }
+
+      setIsSubmitted(true);
+    } catch (submitError) {
+      console.error(submitError);
+
+      setError(
+        "Жауапты жіберу мүмкін болмады. Қайтадан көріңіз.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleReset() {
@@ -230,9 +252,10 @@ export default function RSVP() {
 
               <button
                 type="submit"
-                className="mt-8 min-h-14 w-full border border-[#d5cec2]/50 bg-[#d5cec2] px-6 text-xs uppercase tracking-[0.25em] text-[#242526] transition duration-300 hover:bg-[#f3eee5]"
+                disabled={isSubmitting}
+                className="mt-8 min-h-14 w-full border border-[#d5cec2]/50 bg-[#d5cec2] px-6 text-xs uppercase tracking-[0.25em] text-[#242526] transition duration-300 hover:bg-[#f3eee5] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Жауапты жіберу
+                {isSubmitting ? "Жіберілуде..." : "Жауапты жіберу"}
               </button>
             </form>
           )}

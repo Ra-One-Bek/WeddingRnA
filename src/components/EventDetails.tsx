@@ -1,7 +1,7 @@
 import Ornament from "./Ornament";
 
 const MAP_URL =
-  "https://2gis.kz/aktau/search/%D0%90%D0%BB%D1%82%D1%8B%D0%BD%20%D2%93%D0%B0%D1%81%D1%8B%D1%80%20%D1%82%D0%BE%D0%B9%D1%85%D0%B0%D0%BD%D0%B0/firm/70000001090103888/51.183241%2C43.680039?m=51.183305%2C43.679791%2F18";
+  "https://2gis.kz/aktau/search/%D0%90%D0%BB%D1%82%D1%8B%D0%BD%20%D2%93%D0%B0%D1%81%D1%8B%D1%80%20%D1%82%D0%BE%D0%B9%D1%85%D0%B0%D0%BD%D0%B0/firm/70000001028924205/51.183305%2C43.679791?m=51.183305%2C43.679791%2F18";
 
 export default function EventDetails() {
   return (

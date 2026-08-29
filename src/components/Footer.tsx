@@ -42,7 +42,7 @@ export default function Footer() {
         </a>
 
         <p className="mt-20 font-light text-sm text-[#aaa49a]">
-          По заказу сайта: 87789633405
+          По вопросам веб-сайта: 87789633405
         </p>
       </div>
     </footer>

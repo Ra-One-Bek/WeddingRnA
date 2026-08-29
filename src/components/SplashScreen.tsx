@@ -481,7 +481,7 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
                 />
               </svg>
 
-              <h1 className="splash-rise relative font-kz-2 text-4xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]">
+              <h1 className="splash-rise relative font-kz-2 text-7xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]">
                 {GROOM_NAME}
               </h1>
 
@@ -493,7 +493,7 @@ export default function SplashScreen({ onEnter }: { onEnter: () => void }) {
               </h1>
 
               <h1
-                className="splash-rise relative font-kz-2 text-4xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]"
+                className="splash-rise relative font-kz-2 text-7xl leading-[1.15] text-[#2b3235] sm:text-5xl md:text-[3.4rem]"
                 style={{ animationDelay: '.36s' }}
               >
                 {`${BRIDE_NAME}`}
